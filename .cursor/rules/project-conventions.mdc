@@ -1,0 +1,93 @@
+---
+description: Project-wide coding standards, architectural boundaries, security, testing, and preservation guidelines
+globs: 
+alwaysApply: true
+---
+
+# Project Conventions: Employee Support Ticket Management System
+
+This rule applies universally across all subsystems and workflows in the repository.
+
+---
+
+## 1. Architectural Separation & Project Layout
+
+The repository is structured into two strictly decoupled services:
+- `fs-api/`: Persistent RESTful API built with **Python 3.14+**, **FastAPI**, **SQLAlchemy 2.x**, and **SQLite**.
+- `ticket-frontend/`: Single Page Application (SPA) built with **React 19**, **TypeScript 6**, and **Vite 8**.
+
+### Boundary Rules
+1. **Contract-First Communication**: The frontend communicates with the backend exclusively via HTTP/JSON REST endpoints.
+2. **No Cross-Service Imports**: Code in `ticket-frontend` MUST NEVER import from `fs-api`, and vice versa.
+3. **No Backend Modification from Frontend**: Frontend tasks must not modify backend routes, create mock APIs, or invent unsupported payload fields.
+4. **Centralized Service Layer**: All frontend API calls must be encapsulated inside `ticket-frontend/src/services/`; presentation components must never execute raw `fetch` calls.
+
+---
+
+## 2. Type Safety & Code Quality
+
+- **Frontend TypeScript**:
+  - Strict mode enabled (`tsconfig.app.json`).
+  - Zero tolerance for `any` without documented architectural exceptions.
+  - Every API response, prop, form state, and entity must be backed by a formal interface in `src/types/`.
+- **Backend Python**:
+  - Python 3.14+ syntax.
+  - Type annotations required on all route signatures, public functions, and important domain logic.
+  - Data transfer validation enforced via **Pydantic v2** (`BaseModel`, `Field`).
+  - Database entity mappings enforced via **SQLAlchemy 2.x** declarative models (`Mapped`, `mapped_column`).
+
+---
+
+## 3. Database Safety & Migration Governance
+
+- **Production Database**:
+  - The operational database is located at `fs-api/tasks.db`.
+  - SQLite foreign key constraints are strictly enforced via the connection listener (`PRAGMA foreign_keys = ON`).
+- **Isolation Gates**:
+  - **NEVER** run automated tests or test scripts against `tasks.db`.
+  - All test executions must use the isolated ephemeral SQLite fixture in `fs-api/tests/conftest.py`.
+  - The `guard_production_database` fixture guarantees zero mutations to `tasks.db` during test runs.
+- **Alembic Migrations**:
+  - All schema changes must be versioned migrations in `fs-api/alembic/versions/`.
+  - Must use Alembic `batch_alter_table` context to maintain SQLite foreign key integrity.
+  - Pre-existing rows must be backfilled atomically via SQL `CASE` statements.
+  - Migrations must be reversible (`downgrade()` must drop columns/tables cleanly).
+
+---
+
+## 4. Authentication, Authorization & Security
+
+- **Password Storage**: Passwords must be hashed using Argon2 via `pwdlib[argon2]`. Plaintext passwords must never be logged or stored.
+- **Session Tokens**: Authentication uses JWT Bearer tokens signed with a 256-bit secret.
+- **Role-Based Access Control (RBAC)**:
+  - Supported roles: `employee` and `support_staff`.
+  - Regular employees can only access, view, or modify their own tickets and assigned tasks.
+  - Support staff can view and manage all tickets across all users.
+- **Secrets & Configuration**:
+  - Secrets and environment-specific keys must be loaded from `.env` files via `pydantic-settings` or `config.py`.
+  - Never commit production secrets, keys, or credentials to source control.
+
+---
+
+## 5. SLA Tracking Domain Rules
+
+The SLA Tracking engine operates under strict business rules:
+- **Fixed Durations**:
+  - High Priority: **4 hours** (`created_at + 4h`)
+  - Medium Priority: **24 hours** (`created_at + 24h`)
+  - Low Priority: **72 hours** (`created_at + 72h`)
+- **Calculation Basis**: Continuous calendar time (24/7) in **UTC**, including weekends and holidays.
+- **Dynamic Overdue Status**: Overdue state is **never** persisted as a mutable database column. It is computed dynamically upon read via `@property is_overdue` on the `Ticket` model.
+- **Terminal State Neutrality**: Tickets in `resolved` or `closed` status are never actively overdue and render the neutral `SLA MET` badge.
+- **Priority Adjustments**: When an active ticket's priority changes, `sla_deadline` is recalculated anchored to the original `created_at` timestamp.
+
+---
+
+## 6. Artifact Preservation & Tooling Guidelines
+
+- **Preserve Existing Configuration**:
+  - Do not delete, overwrite, or corrupt `AGENTS.md`, `.agents/`, `.specify/`, `.cursor/`, or `specs/`.
+  - Preserve all Day 12 authentication, user assignment, cascade comments, and Day 13 SLA tracking features.
+- **Quality Verification Gates**:
+  - Backend changes must pass `uv run python -m pytest` with 0 failures.
+  - Frontend changes must pass `npm run lint` (0 errors, 0 new warnings) and `npm run build` (`tsc -b && vite build`).

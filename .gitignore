@@ -1,0 +1,47 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Node
+node_modules/
+dist/
+coverage/
+
+# Playwright
+playwright-report/
+test-results/
+
+# IDE and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Generated security scan reports
+fs-api/bandit-*.txt
+fs-api/npm-audit-*.txt
+fs-api/npm-audit-*.json
+fs-api/pip-audit-*.txt
+fs-api/semgrep-*.txt
+
+# Generated reports and API output
+ticket-frontend/reports/
+fs-api/openapi.json

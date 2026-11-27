@@ -1,0 +1,126 @@
+---
+description: Frontend React 19, TypeScript, component, and accessibility conventions for ticket-frontend
+globs: ticket-frontend/**/*.tsx
+alwaysApply: false
+---
+
+# Frontend Conventions: React 19, TypeScript & Accessibility (`ticket-frontend`)
+
+These conventions apply to all React, TypeScript, and JSX/TSX files under `ticket-frontend/`.
+
+---
+
+## 1. Toolchain & Development Execution
+
+- **Framework**: React 19.3.1 with functional components and hooks.
+- **Language**: TypeScript 6.0.3 with strict compiler options (`noImplicitAny`, strict null checks).
+- **Bundler**: Vite 8.3.6.
+- **Linting**: ESLint 10 with React Hooks, React Refresh, and TypeScript ESLint rules.
+- **Key Commands**:
+  - Development server: `npm run dev` (starts on `http://localhost:5173`)
+  - Static Linting: `npm run lint` (gate: 0 errors, 0 newly introduced warnings)
+  - Production Build: `npm run build` (`tsc -b && vite build`)
+
+---
+
+## 2. Directory & Component Architecture
+
+Code inside `ticket-frontend/src/` must adhere strictly to the following domain separation:
+
+```text
+ticket-frontend/src/
+├── components/
+│   ├── tickets/             # Ticket-specific UI components
+│   │   ├── TicketCard.tsx   # Displays ticket metadata, local SLA deadline, and status badges
+│   │   ├── TicketList.tsx   # Grid/list of ticket cards with empty/loading states
+│   │   ├── TicketSummary.tsx # Dashboard statistic cards (Total, Statuses, Active Within SLA, Active Overdue)
+│   │   ├── TicketStatusControl.tsx # Status dropdown and priority adjustment controls
+│   │   ├── TicketFilters.tsx # Multi-criteria filtering by status, priority, and text search
+│   │   └── TicketForm.tsx   # Ticket creation modal with strict validation
+│   ├── comments/            # Threaded comments UI components
+│   │   ├── CommentList.tsx  # Chronological comment thread
+│   │   └── CommentForm.tsx  # Accessible comment submission form
+│   ├── common/              # Shared design-system primitives
+│   │   ├── Badge.tsx        # High-contrast semantic badges (e.g. WITHIN SLA, OVERDUE, SLA MET)
+│   │   ├── Button.tsx       # Standard accessible button with variant styling
+│   │   ├── Modal.tsx        # Accessible dialog with focus trap and Escape listener
+│   │   ├── Alert.tsx        # RFC 7807 error message banner with retry triggers
+│   │   └── Spinner.tsx      # Accessible loading indicator with aria-busy
+│   └── layout/              # Structural chrome (Header, PageContainer)
+├── pages/                   # Top-level route pages
+│   ├── TicketListPage.tsx   # Main dashboard view with filters, metrics, and ticket creation
+│   └── TicketDetailPage.tsx # Detailed view with history navigation, priority controls, and comments
+├── services/                # Centralized API service layer (NO direct fetch in components)
+│   ├── api.ts               # Core HTTP client with RFC 7807 error parsing (ApiError)
+│   ├── ticketService.ts     # Ticket CRUD API wrappers
+│   ├── userService.ts       # User lookup and registration APIs
+│   └── commentService.ts    # Threaded comments APIs
+├── types/                   # Formal TypeScript interfaces and type definitions
+│   ├── ticket.ts            # Ticket, Priority, Status, SLA and summary metric types
+│   ├── user.ts              # User, UserRole types
+│   ├── comment.ts           # Comment entity interface
+│   └── api.ts               # ProblemDetails, ApiResult types
+└── config/
+    └── api.ts               # Centralized API base URL config (VITE_API_BASE_URL)
+```
+
+---
+
+## 3. Strict Type Safety & State Conventions
+
+- **Zero `any`**: The use of `any` is strictly prohibited. All props, state variables, and API responses must have explicit interfaces or type unions.
+- **Canonical Enums/Unions**:
+  ```typescript
+  export type TicketPriority = 'low' | 'medium' | 'high';
+  export type TicketStatus = 'open' | 'in_progress' | 'resolved' | 'closed';
+  ```
+- **Ticket Entity**:
+  ```typescript
+  export interface Ticket {
+    id: number;
+    title: string;
+    description: string | null;
+    category: string;
+    priority: TicketPriority;
+    status: TicketStatus;
+    user_id: number;
+    created_at: string;
+    updated_at: string;
+    sla_deadline: string;   // ISO 8601 UTC string
+    is_overdue: boolean;     // Dynamic server-evaluated overdue state
+  }
+  ```
+
+---
+
+## 4. SLA Presentation & Badge Guidelines
+
+- **Timezone Localization**:
+  - The backend returns `sla_deadline` in UTC ISO format.
+  - The frontend MUST format this timestamp into the user's local timezone using `Intl.DateTimeFormat` or `Date.toLocaleString()`.
+- **Semantic SLA Badges**:
+  - Active tickets before deadline: `WITHIN SLA` (`variant="success"` / green).
+  - Active tickets past deadline: `OVERDUE` (`variant="danger"` / red).
+  - Resolved or Closed tickets: `SLA MET` (`variant="neutral"` / gray).
+- **Dashboard Metric Cards**:
+  - In `TicketSummary.tsx`, calculate active SLA counts client-side:
+    - **Active Within SLA**: `tickets.filter(t => ['open', 'in_progress'].includes(t.status) && !t.is_overdue).length`
+    - **Active Overdue**: `tickets.filter(t => ['open', 'in_progress'].includes(t.status) && t.is_overdue).length`
+
+---
+
+## 5. Accessibility & Semantic HTML (WCAG 2.1 AA)
+
+- Always use semantic HTML tags (`<main>`, `<header>`, `<nav>`, `<article>`, `<section>`, `<button>`).
+- Interactive controls must have discernible accessible names via visible text or `aria-label`.
+- Form inputs must have matching `<label htmlFor="...">` elements.
+- Modals must implement keyboard traps and listen to `Escape` key dismissal.
+- High-contrast visual indicators: Text and badges must maintain a contrast ratio $\ge 4.5:1$ against backgrounds.
+
+---
+
+## 6. Error Handling & API Integration
+
+- Catch errors from `services/` using `ApiError`.
+- If `error.problemDetails` is present, display `problemDetails.detail` or `problemDetails.title` in an accessible `<Alert>` banner.
+- Always provide actionable retry triggers for network or server failures.

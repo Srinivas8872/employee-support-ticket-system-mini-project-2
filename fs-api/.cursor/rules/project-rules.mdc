@@ -1,0 +1,24 @@
+---
+alwaysApply: true
+---
+
+---
+description: Project coding standards for the fs-api FastAPI application
+alwaysApply: true
+---
+
+# Project Rules
+
+1. Use Python for backend development.
+2. Use FastAPI for API development.
+3. Use uv to manage dependencies and run Python commands.
+4. Write clean, readable, and modular code.
+5. Keep configuration settings in config.py.
+6. Keep reusable helper functions in utils.py.
+7. Keep API routes and application initialization in main.py.
+8. Use meaningful variable and function names.
+9. Add type hints where appropriate.
+10. Do not unnecessarily change existing API functionality.
+11. Do not modify unrelated files.
+12. Explain important changes made to the project.
+13. Run relevant tests after making code changes.

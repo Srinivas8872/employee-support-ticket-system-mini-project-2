@@ -1,0 +1,125 @@
+---
+description: Backend FastAPI, SQLAlchemy 2.x, Pydantic v2, and testing conventions for fs-api
+globs: fs-api/**/*.py
+alwaysApply: false
+---
+
+# Backend Conventions: FastAPI, SQLAlchemy & Testing (`fs-api`)
+
+These conventions apply to all Python backend code under the `fs-api/` directory.
+
+---
+
+## 1. Toolchain & Runtime Execution
+
+- **Runtime**: Python `>= 3.14` pinned in `.python-version` and specified in `pyproject.toml`.
+- **Package & Dependency Manager**: Use **`uv`** for all dependency resolution and execution:
+  - Add packages: `uv add <package>` (or `uv add --dev <package>`)
+  - Sync virtual environment: `uv sync`
+  - Run development server: `uv run uvicorn main:app --reload --port 8000`
+  - Run test suite: `uv run python -m pytest`
+- **Never use bare `pip` or global `python`**. Always invoke via `uv run` or `.venv/Scripts/python.exe`.
+
+---
+
+## 2. Architecture & File Placement
+
+Backend code must adhere to the modular layout:
+```text
+fs-api/
+├── main.py                  # FastAPI application entrypoint, CORS, exception handlers, router includes
+├── config.py                # Pydantic BaseSettings singleton loading from .env
+├── database.py              # SQLite engine, sessionmaker, PRAGMA foreign_keys listener
+├── models.py                # SQLAlchemy 2.x declarative ORM models and Enums
+├── schemas.py               # Pydantic v2 request/response schemas
+├── utils.py                 # Pure helper functions (SLA calculations, string formatting)
+├── routers/                 # Modular API route controllers
+│   ├── tickets.py           # Ticket CRUD, SLA deadline assignment, priority patch recalculation
+│   ├── users.py             # User registration and lookup
+│   ├── comments.py          # Threaded ticket comments
+│   ├── auth.py              # JWT login, token exchange, user registration
+│   └── tasks.py             # Legacy task endpoints with ownership checks
+├── security/                # Authentication & authorization dependencies
+│   └── auth.py              # Argon2 password hashing, JWT creation/decoding, get_current_user
+├── alembic/                 # Versioned migration environment
+│   └── versions/            # Safe migration scripts (batch_alter_table)
+└── tests/                   # Automated pytest suites with DB isolation
+    ├── conftest.py          # Temporary SQLite DB fixtures, production DB guards
+    ├── test_sla.py          # Dedicated SLA calculation and overdue tests
+    └── ...                  # Full regression suites
+```
+
+---
+
+## 3. Database Modeling & SQLAlchemy 2.x Standards
+
+- Use modern **SQLAlchemy 2.x** declarative mapping syntax:
+  ```python
+  from sqlalchemy.orm import Mapped, mapped_column, relationship
+  from sqlalchemy import Integer, String, DateTime, ForeignKey
+
+  class Ticket(Base):
+      __tablename__ = "tickets"
+      id: Mapped[int] = mapped_column(primary_key=True, index=True)
+      sla_deadline: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+  ```
+- **Foreign Keys**: Always declare explicit `ForeignKey("table.id")` and configure relationships.
+- **Dynamic Computed Properties**:
+  - Use Python `@property` for dynamic state that changes with the passage of time (such as `Ticket.is_overdue`).
+  - Do not store time-sensitive flags as static database columns that can become stale.
+
+---
+
+## 4. Pydantic v2 Schema Conventions
+
+- Inherit from `pydantic.BaseModel`.
+- For ORM serialization, enable `model_config = ConfigDict(from_attributes=True)`.
+- Use specific types: `datetime`, `EmailStr`, constrained `Field(...)` for strings and numbers.
+- Separate schemas by operation:
+  - `TicketCreate`: Required user inputs (`title`, `category`, optional `priority`, `description`).
+  - `TicketUpdate`: Optional fields for `PATCH` requests (`title`, `description`, `priority`, `status`). Explicit nulls rejected for mandatory fields.
+  - `TicketRead`: Output representation including `id`, `created_at`, `updated_at`, `sla_deadline`, and dynamic `is_overdue`.
+
+---
+
+## 5. SLA Tracking Implementation Standards
+
+All SLA logic in `fs-api` must adhere to these exact formulas:
+1. **Durations**:
+   - `high`: 4 hours (`timedelta(hours=4)`)
+   - `medium`: 24 hours (`timedelta(hours=24)`)
+   - `low`: 72 hours (`timedelta(hours=72)`)
+2. **Creation**:
+   - `sla_deadline = calculate_sla_deadline(ticket.created_at, ticket.priority)`
+3. **Priority Patch Recalculation**:
+   - When `priority` is present in `PATCH /api/v1/tickets/{id}` update payload:
+   - Recalculate: `ticket.sla_deadline = calculate_sla_deadline(ticket.created_at, new_priority)`
+   - Always anchor to original `created_at` timestamp.
+4. **Overdue Evaluation**:
+   - If `status in ['resolved', 'closed']`: return `False`.
+   - Else: return `datetime.now(timezone.utc) >= ticket.sla_deadline`.
+
+---
+
+## 6. RFC 7807 Error Handling
+
+All HTTP errors must return RFC 7807 Problem Details with Content-Type `application/problem+json`:
+```json
+{
+  "type": "https://example.com/errors/not-found",
+  "title": "Resource Not Found",
+  "status": 404,
+  "detail": "Ticket with ID 999 not found",
+  "instance": "/api/v1/tickets/999"
+}
+```
+- Standard status codes: 400 (Bad Request), 401 (Unauthorized), 403 (Forbidden), 404 (Not Found), 409 (Conflict), 422 (Unprocessable Entity), 500 (Internal Server Error).
+
+---
+
+## 7. Testing & Verification Rules
+
+- **Isolation**: Every test must run against an ephemeral SQLite database created in `tests/conftest.py`.
+- **Production Guard**: `conftest.py` verifies `tasks.db` hash and size to guarantee zero test mutations.
+- **Execution Command**: Always run tests with `uv run python -m pytest tests/ -v` (on Windows sandbox, use BypassSandbox when running pytest due to loopback socket bindings).
+- **Target**: Zero failing tests across all test modules.
