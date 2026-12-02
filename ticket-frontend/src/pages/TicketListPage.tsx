@@ -14,17 +14,20 @@ import { Button } from '../components/common/Button.tsx';
 import { Modal } from '../components/common/Modal.tsx';
 import { RegisterUserModal } from '../components/common/RegisterUserModal.tsx';
 import type { User } from '../types/user.ts';
+import type { AppView } from '../types/knowledgeBase.ts';
 
 interface TicketListPageProps {
   onSelectTicket?: (ticketId: number) => void;
   currentUser?: User | null;
   onLogout?: () => void;
+  onNavigate?: (view: AppView) => void;
 }
 
 export const TicketListPage: FC<TicketListPageProps> = ({
   onSelectTicket,
   currentUser,
   onLogout,
+  onNavigate,
 }) => {
   // Remote tickets state
   const [tickets, setTickets] = useState<Ticket[]>([]);
@@ -150,7 +153,12 @@ export const TicketListPage: FC<TicketListPageProps> = ({
 
   return (
     <div style={{ backgroundColor: '#f8fafc', minHeight: '100vh', width: '100%' }}>
-      <Header currentUser={currentUser} onLogout={onLogout} />
+      <Header
+        currentUser={currentUser}
+        onLogout={onLogout}
+        activeView="tickets"
+        onNavigate={onNavigate}
+      />
 
       <PageContainer>
         {/* Dashboard Title & Actions */}

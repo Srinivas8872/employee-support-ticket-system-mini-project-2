@@ -6,6 +6,7 @@ import { ApiError } from '../services/api.ts';
 import type { Ticket } from '../types/ticket.ts';
 import type { Comment } from '../types/comment.ts';
 import type { User } from '../types/user.ts';
+import type { AppView } from '../types/knowledgeBase.ts';
 import { Header } from '../components/layout/Header.tsx';
 import { PageContainer } from '../components/layout/PageContainer.tsx';
 import { Badge } from '../components/common/Badge.tsx';
@@ -21,6 +22,7 @@ interface TicketDetailPageProps {
   onBack: () => void;
   currentUser?: User | null;
   onLogout?: () => void;
+  onNavigate?: (view: AppView) => void;
 }
 
 function formatDate(isoString?: string): string {
@@ -45,6 +47,7 @@ export const TicketDetailPage: FC<TicketDetailPageProps> = ({
   onBack,
   currentUser,
   onLogout,
+  onNavigate,
 }) => {
   const [ticket, setTicket] = useState<Ticket | null>(null);
   const [isLoadingTicket, setIsLoadingTicket] = useState<boolean>(true);
@@ -187,7 +190,12 @@ export const TicketDetailPage: FC<TicketDetailPageProps> = ({
 
   return (
     <div style={{ backgroundColor: '#f8fafc', minHeight: '100vh', width: '100%' }}>
-      <Header currentUser={currentUser} onLogout={onLogout} />
+      <Header
+        currentUser={currentUser}
+        onLogout={onLogout}
+        activeView="tickets"
+        onNavigate={onNavigate}
+      />
 
       <PageContainer>
         {/* Navigation & Back Action */}

@@ -1,14 +1,22 @@
 import type { FC } from 'react';
 import type { User } from '../../types/user.ts';
+import type { AppView } from '../../types/knowledgeBase.ts';
 import { getUser } from '../../services/authService.ts';
 import { Button } from '../common/Button.tsx';
 
 interface HeaderProps {
   currentUser?: User | null;
   onLogout?: () => void;
+  activeView?: AppView;
+  onNavigate?: (view: AppView) => void;
 }
 
-export const Header: FC<HeaderProps> = ({ currentUser, onLogout }) => {
+export const Header: FC<HeaderProps> = ({
+  currentUser,
+  onLogout,
+  activeView = 'tickets',
+  onNavigate,
+}) => {
   const user = currentUser !== undefined ? currentUser : getUser();
 
   return (
@@ -71,6 +79,47 @@ export const Header: FC<HeaderProps> = ({ currentUser, onLogout }) => {
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
+          {user && onNavigate && (
+            <nav aria-label="Primary" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+              <button
+                id="nav-tickets-button"
+                type="button"
+                aria-current={activeView === 'tickets' ? 'page' : undefined}
+                onClick={() => onNavigate('tickets')}
+                style={{
+                  padding: '6px 12px',
+                  fontSize: '0.8125rem',
+                  fontWeight: 600,
+                  borderRadius: '6px',
+                  cursor: 'pointer',
+                  border: activeView === 'tickets' ? '1px solid #1d4ed8' : '1px solid #cbd5e1',
+                  backgroundColor: activeView === 'tickets' ? '#eff6ff' : '#ffffff',
+                  color: activeView === 'tickets' ? '#1d4ed8' : '#334155',
+                }}
+              >
+                Tickets
+              </button>
+              <button
+                id="nav-kb-search-button"
+                type="button"
+                aria-current={activeView === 'knowledge-base' ? 'page' : undefined}
+                onClick={() => onNavigate('knowledge-base')}
+                style={{
+                  padding: '6px 12px',
+                  fontSize: '0.8125rem',
+                  fontWeight: 600,
+                  borderRadius: '6px',
+                  cursor: 'pointer',
+                  border: activeView === 'knowledge-base' ? '1px solid #1d4ed8' : '1px solid #cbd5e1',
+                  backgroundColor: activeView === 'knowledge-base' ? '#eff6ff' : '#ffffff',
+                  color: activeView === 'knowledge-base' ? '#1d4ed8' : '#334155',
+                }}
+              >
+                Knowledge Base Search
+              </button>
+            </nav>
+          )}
+
           <span
             style={{
               display: 'inline-flex',

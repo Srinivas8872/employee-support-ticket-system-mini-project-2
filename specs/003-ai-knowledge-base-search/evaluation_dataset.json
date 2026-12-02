@@ -1,0 +1,174 @@
+{
+  "dataset_type": "synthetic_evaluation_fixture",
+  "description": "Isolated synthetic support-ticket knowledge base and 10 representative natural-language search queries spanning Network, Hardware, Software, Account, and General categories.",
+  "tickets": [
+    {
+      "id": 1,
+      "title": "Corporate VPN fails with TLS handshake timeout on macOS",
+      "description": "Cleared stale WireGuard tunnel state, updated root CA bundle, and re-authenticated SSO profile.",
+      "category": "Network",
+      "priority": "high",
+      "status": "resolved"
+    },
+    {
+      "id": 2,
+      "title": "Laptop unable to join office 802.1X Wi-Fi network",
+      "description": "Renewed expired machine SCEP wireless certificate and reconnected to Corp-WiFi SSID.",
+      "category": "Network",
+      "priority": "high",
+      "status": "resolved"
+    },
+    {
+      "id": 3,
+      "title": "External dual monitors flickering through USB-C docking station",
+      "description": "Updated DisplayLink dock firmware and replaced faulty Thunderbolt cable.",
+      "category": "Hardware",
+      "priority": "medium",
+      "status": "resolved"
+    },
+    {
+      "id": 4,
+      "title": "Wireless keyboard and mouse unresponsive after sleep mode",
+      "description": "Replaced low battery and re-paired Bluetooth HID receiver in OS settings.",
+      "category": "Hardware",
+      "priority": "low",
+      "status": "resolved"
+    },
+    {
+      "id": 5,
+      "title": "Enterprise password manager browser extension stuck loading",
+      "description": "Cleared corrupted Chrome extension storage and re-synced encrypted vault.",
+      "category": "Software",
+      "priority": "medium",
+      "status": "resolved"
+    },
+    {
+      "id": 6,
+      "title": "Spreadsheet desktop application crashes opening large macro workbook",
+      "description": "Disabled incompatible third-party COM add-in and repaired Office installation.",
+      "category": "Software",
+      "priority": "medium",
+      "status": "resolved"
+    },
+    {
+      "id": 7,
+      "title": "Okta MFA push notifications not arriving on new smartphone",
+      "description": "Revoked previous mobile authenticator binding and issued new QR enrollment link.",
+      "category": "Account",
+      "priority": "high",
+      "status": "resolved"
+    },
+    {
+      "id": 8,
+      "title": "Account locked out after expired Active Directory password change",
+      "description": "Unlocked AD directory account and cleared cached Windows Credential Manager tokens.",
+      "category": "Account",
+      "priority": "high",
+      "status": "resolved"
+    },
+    {
+      "id": 9,
+      "title": "Request access to shared Finance Drive folder and permission group",
+      "description": "Verified manager approval and added employee to finance-readonly security group.",
+      "category": "Account",
+      "priority": "low",
+      "status": "resolved"
+    },
+    {
+      "id": 10,
+      "title": "Conference room projector HDMI adapter missing audio output",
+      "description": "Switched default macOS audio device to room AV receiver and replaced loose HDMI coupler.",
+      "category": "Hardware",
+      "priority": "medium",
+      "status": "resolved"
+    },
+    {
+      "id": 11,
+      "title": "Standing desk power module and ergonomic chair adjustment request",
+      "description": "Facilities reset desk control box circuit and scheduled workstation ergonomics check.",
+      "category": "General",
+      "priority": "low",
+      "status": "resolved"
+    },
+    {
+      "id": 12,
+      "title": "New hire IT onboarding checklist and laptop pickup location",
+      "description": "Sent Day-1 pickup desk hours, temporary badge instructions, and SSO setup guide.",
+      "category": "General",
+      "priority": "low",
+      "status": "resolved"
+    }
+  ],
+  "queries": [
+    {
+      "id": "Q01",
+      "category": "Network",
+      "query": "My MacBook cannot establish a remote VPN session from home",
+      "expected_ticket_ids": [1],
+      "expected_topic": "macOS corporate VPN TLS handshake failure"
+    },
+    {
+      "id": "Q02",
+      "category": "Network",
+      "query": "Laptop cannot connect to office Wi-Fi after certificate update",
+      "expected_ticket_ids": [2],
+      "expected_topic": "802.1X wireless certificate renewal"
+    },
+    {
+      "id": "Q03",
+      "category": "Hardware",
+      "query": "Two office screens keep blinking black when plugged into my hub",
+      "expected_ticket_ids": [3],
+      "expected_topic": "Dual monitor flickering via USB-C dock"
+    },
+    {
+      "id": "Q04",
+      "category": "Hardware",
+      "query": "Bluetooth mouse stops responding whenever my computer wakes up",
+      "expected_ticket_ids": [4],
+      "expected_topic": "Wireless HID mouse/keyboard unresponsive after sleep"
+    },
+    {
+      "id": "Q05",
+      "category": "Software",
+      "query": "Chrome password autofill addon spins forever and never opens",
+      "expected_ticket_ids": [5],
+      "expected_topic": "Password manager browser extension stuck loading"
+    },
+    {
+      "id": "Q06",
+      "category": "Software",
+      "query": "Excel keeps crashing every time I open a spreadsheet with macros",
+      "expected_ticket_ids": [6],
+      "expected_topic": "Spreadsheet app crashes on macro workbook"
+    },
+    {
+      "id": "Q07",
+      "category": "Account",
+      "query": "I upgraded my phone and am no longer getting two-factor login prompts",
+      "expected_ticket_ids": [7],
+      "expected_topic": "Okta MFA push notifications missing on new phone"
+    },
+    {
+      "id": "Q08",
+      "category": "Account",
+      "query": "Locked out of Windows right after resetting my corporate password",
+      "expected_ticket_ids": [8],
+      "expected_topic": "Active Directory account lockout after password change"
+    },
+    {
+      "id": "Q09",
+      "category": "Account",
+      "query": "Need read permissions to the Finance shared drive for a new analyst",
+      "expected_ticket_ids": [9],
+      "expected_topic": "Shared Finance Drive permission group access"
+    },
+    {
+      "id": "Q10",
+      "category": "General",
+      "query": "Where do incoming employees pick up laptops and set up SSO on day one?",
+      "expected_ticket_ids": [12],
+      "expected_topic": "New hire IT onboarding and laptop pickup"
+    }
+  ]
+}

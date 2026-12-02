@@ -15,6 +15,7 @@ from database import get_db
 from models import TaskModel, User, UserRole
 from agent.router import router as agent_router
 from agent.mcp_router import router as mcp_router
+from routers.knowledge_base import router as knowledge_base_router
 from routers.tickets import router as tickets_router
 from routers.triage import router as triage_router
 from routers.users import router as users_router
@@ -157,6 +158,7 @@ app.include_router(users_router)
 app.include_router(tickets_router)
 app.include_router(auth_router)
 app.include_router(triage_router)
+app.include_router(knowledge_base_router)
 app.include_router(agent_router)
 app.include_router(mcp_router)
 
