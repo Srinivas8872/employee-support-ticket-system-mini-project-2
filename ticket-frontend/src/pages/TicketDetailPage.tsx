@@ -19,6 +19,8 @@ import { CommentForm } from '../components/comments/CommentForm.tsx';
 interface TicketDetailPageProps {
   ticketId: number;
   onBack: () => void;
+  currentUser?: User | null;
+  onLogout?: () => void;
 }
 
 function formatDate(isoString?: string): string {
@@ -38,7 +40,12 @@ function formatDate(isoString?: string): string {
   }
 }
 
-export const TicketDetailPage: FC<TicketDetailPageProps> = ({ ticketId, onBack }) => {
+export const TicketDetailPage: FC<TicketDetailPageProps> = ({
+  ticketId,
+  onBack,
+  currentUser,
+  onLogout,
+}) => {
   const [ticket, setTicket] = useState<Ticket | null>(null);
   const [isLoadingTicket, setIsLoadingTicket] = useState<boolean>(true);
   const [ticketError, setTicketError] = useState<string | null>(null);
@@ -180,7 +187,7 @@ export const TicketDetailPage: FC<TicketDetailPageProps> = ({ ticketId, onBack }
 
   return (
     <div style={{ backgroundColor: '#f8fafc', minHeight: '100vh', width: '100%' }}>
-      <Header />
+      <Header currentUser={currentUser} onLogout={onLogout} />
 
       <PageContainer>
         {/* Navigation & Back Action */}

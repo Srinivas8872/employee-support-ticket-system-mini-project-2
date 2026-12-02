@@ -1,3 +1,4 @@
+import enum
 from datetime import date, datetime
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
 
@@ -191,3 +192,76 @@ class AuthRegister(BaseModel):
 class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
+
+
+# ==========================================
+# Chat Schemas
+# ==========================================
+
+class ChatRequest(BaseModel):
+    message: str = Field(min_length=1, max_length=4000)
+
+    @field_validator("message")
+    @classmethod
+    def validate_chat_message(cls, v: str) -> str:
+        return validate_clean_string(v, "Message")
+
+
+# ==========================================
+# Triage Schemas (FS06 Lab)
+# ==========================================
+
+class TriageCategory(str, enum.Enum):
+    NETWORK = "Network"
+    HARDWARE = "Hardware"
+    SOFTWARE = "Software"
+    ACCOUNT = "Account"
+    GENERAL = "General"
+
+
+class TriageRequest(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+    description: str = Field(default="", max_length=4000)
+
+    @field_validator("title")
+    @classmethod
+    def validate_triage_title(cls, v: str) -> str:
+        return validate_clean_string(v, "Title")
+
+    @field_validator("description")
+    @classmethod
+    def validate_triage_description(cls, v: str) -> str:
+        if v is None:
+            return ""
+        return v.strip()
+
+
+class TriageResponse(BaseModel):
+    category: TriageCategory
+    priority: TicketPriority
+    explanation: str = Field(min_length=1, max_length=1000)
+    suggested_reply: str = Field(min_length=1, max_length=2000)
+
+    @field_validator("explanation")
+    @classmethod
+    def validate_explanation(cls, v: str) -> str:
+        return validate_clean_string(v, "Explanation")
+
+    @field_validator("suggested_reply")
+    @classmethod
+    def validate_suggested_reply(cls, v: str) -> str:
+        return validate_clean_string(v, "Suggested reply")
+
+
+class TriageMetadata(BaseModel):
+    latency_ms: float
+    provider: str = "google-genai"
+    status: str = "success"  # "success" or "fallback"
+    retries: int = 0
+    prompt_tokens: int | None = None
+    completion_tokens: int | None = None
+    total_tokens: int | None = None
+
+
+class TriageResult(TriageResponse):
+    metadata: TriageMetadata

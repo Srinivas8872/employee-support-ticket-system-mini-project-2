@@ -8,9 +8,13 @@ authors = [
 ]
 requires-python = ">=3.14"
 dependencies = [
+    "aiosqlite>=0.22.1",
     "alembic>=1.20.1",
     "email-validator>=2.4.0",
     "fastapi>=0.165.0",
+    "google-genai>=3.6.1",
+    "mcp>=2.3.0",
+    "openai-agents>=0.26.0",
     "pwdlib[argon2]>=0.4.2",
     "pyjwt>=2.15.1",
     "python-dotenv>=1.2.4",
@@ -30,6 +34,7 @@ build-backend = "uv_build"
 dev = [
     "httpx>=0.28.1",
     "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
 ]
 
 [tool.pytest.ini_options]

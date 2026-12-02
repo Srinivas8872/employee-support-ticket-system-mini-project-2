@@ -1,0 +1,142 @@
+[
+  {
+    "id": 1,
+    "title": "GlobalProtect VPN Gateway Connection Refused",
+    "description": "Entire remote engineering team cannot connect to the internal US-East VPN gateway. Connection attempts time out with error code SEC_ERROR_UNREACHABLE.",
+    "expected_category": "Network",
+    "expected_priority": "high"
+  },
+  {
+    "id": 2,
+    "title": "Office 4th Floor Wi-Fi Keeps Disconnecting",
+    "description": "The Corp-Secure Wi-Fi network drops connection every 5 minutes in the conference room 402 area.",
+    "expected_category": "Network",
+    "expected_priority": "medium"
+  },
+  {
+    "id": 3,
+    "title": "DNS Resolution Failure for Internal Jira and Confluence",
+    "description": "Cannot resolve host jira.internal.corp from local workstations. Public domains work fine, but internal DNS returns NXDOMAIN.",
+    "expected_category": "Network",
+    "expected_priority": "high"
+  },
+  {
+    "id": 4,
+    "title": "Desk 12B Ethernet Wall Port Inactive",
+    "description": "Plugged my laptop into wall ethernet jack #12B but link light does not turn on. Cable tested and working on another port.",
+    "expected_category": "Network",
+    "expected_priority": "low"
+  },
+  {
+    "id": 5,
+    "title": "Laptop Battery Bulging and Trackpad Displaced",
+    "description": "My ThinkPad battery has visibly swelled and pushed the trackpad up by 3mm. Urgent safety concern, laptop is heating up.",
+    "expected_category": "Hardware",
+    "expected_priority": "high"
+  },
+  {
+    "id": 6,
+    "title": "Secondary Dell 4K Monitor Blank Screen",
+    "description": "External Dell monitor displays 'No Signal' when connected through USB-C Thunderbolt dock. Main display works fine.",
+    "expected_category": "Hardware",
+    "expected_priority": "medium"
+  },
+  {
+    "id": 7,
+    "title": "Wireless Keyboard Missing Keypresses and Chattering",
+    "description": "Company-provided Logitech MX Keys spacebar and E key frequently register double presses or fail to register.",
+    "expected_category": "Hardware",
+    "expected_priority": "low"
+  },
+  {
+    "id": 8,
+    "title": "Marketing Color Printer Hardware Jam in Tray 2",
+    "description": "HP LaserJet in Marketing wing displays 13.02 error paper jam in Tray 2. Rollers are stuck and feed mechanism jammed.",
+    "expected_category": "Hardware",
+    "expected_priority": "medium"
+  },
+  {
+    "id": 9,
+    "title": "Excel Crashes Immediately When Opening Financial Models",
+    "description": "Excel desktop app terminates with fatal exception 0xC0000005 whenever large macro-enabled spreadsheets are opened.",
+    "expected_category": "Software",
+    "expected_priority": "medium"
+  },
+  {
+    "id": 10,
+    "title": "Docker Desktop Engine Stopped on Windows WSL2",
+    "description": "Docker Desktop service fails to start after Windows update. Error: 'WSL2 distribution terminated unexpectedly'.",
+    "expected_category": "Software",
+    "expected_priority": "medium"
+  },
+  {
+    "id": 11,
+    "title": "Figma Desktop App License Revoked Notice",
+    "description": "Figma prompt states 'Enterprise license expired or revoked'. Cannot edit core design system files.",
+    "expected_category": "Software",
+    "expected_priority": "medium"
+  },
+  {
+    "id": 12,
+    "title": "VS Code Extension Host Terminating Repeatedly",
+    "description": "Python extension host in Visual Studio Code crashes every 30 seconds with error code 1. Cannot run tests or debug.",
+    "expected_category": "Software",
+    "expected_priority": "low"
+  },
+  {
+    "id": 13,
+    "title": "Okta MFA Push Notifications Not Arriving",
+    "description": "Okta Verify push prompts never reach my mobile device. Cannot complete SSO login to email and corporate portal.",
+    "expected_category": "Account",
+    "expected_priority": "high"
+  },
+  {
+    "id": 14,
+    "title": "Active Directory Account Locked After 5 Failed Attempts",
+    "description": "Account locked out message when logging into workstation. Need unlock and temporary password reset.",
+    "expected_category": "Account",
+    "expected_priority": "medium"
+  },
+  {
+    "id": 15,
+    "title": "Request IAM Role Access for AWS Staging Environment",
+    "description": "Need CloudWatch and S3 read-only permissions added to my corporate AWS IAM role for upcoming sprint audit.",
+    "expected_category": "Account",
+    "expected_priority": "low"
+  },
+  {
+    "id": 16,
+    "title": "GitHub Organization Access Expired for Contractor",
+    "description": "Contractor account lost access to the backend repository after 90-day renewal date passed yesterday.",
+    "expected_category": "Account",
+    "expected_priority": "medium"
+  },
+  {
+    "id": 17,
+    "title": "Ergonomic Standing Desk Dual-Monitor Arm Request",
+    "description": "Requesting an ergonomic dual-monitor desk clamp arm to support proper posture at assigned standing desk 3-104.",
+    "expected_category": "General",
+    "expected_priority": "low"
+  },
+  {
+    "id": 18,
+    "title": "Inquiry on IT Equipment Policy for Remote Workers",
+    "description": "Could you provide clarification on whether noise-cancelling headphones are eligible under the annual remote equipment stipend?",
+    "expected_category": "General",
+    "expected_priority": "low"
+  },
+  {
+    "id": 19,
+    "title": "Upcoming Datacenter Maintenance Schedule Clarification",
+    "description": "Looking for the exact time window and affected services for next weekend's scheduled infrastructure maintenance.",
+    "expected_category": "General",
+    "expected_priority": "low"
+  },
+  {
+    "id": 20,
+    "title": "Lost Building Access Badge Replacement Process",
+    "description": "Misplaced my physical security badge on public transit. Need guidance on obtaining a temporary badge and requesting a replacement.",
+    "expected_category": "General",
+    "expected_priority": "low"
+  }
+]

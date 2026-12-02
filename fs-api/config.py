@@ -39,6 +39,10 @@ class Settings:
         os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "30")
     )
 
+    # Gemini AI settings
+    google_generative_ai_api_key: str = os.getenv("GOOGLE_GENERATIVE_AI_API_KEY", "")
+    gemini_model: str = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+
 
 settings = Settings()
 

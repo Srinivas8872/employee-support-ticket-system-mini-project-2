@@ -1,9 +1,11 @@
+import os
 from routers.auth import get_current_user, router as auth_router
 import uvicorn
 from fastapi import Depends, FastAPI, HTTPException, Request, Response, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
+from google import genai
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -11,9 +13,12 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from config import settings
 from database import get_db
 from models import TaskModel, User, UserRole
+from agent.router import router as agent_router
+from agent.mcp_router import router as mcp_router
 from routers.tickets import router as tickets_router
+from routers.triage import router as triage_router
 from routers.users import router as users_router
-from schemas import TaskCreate, TaskPatch, TaskRead, TaskUpdate
+from schemas import ChatRequest, TaskCreate, TaskPatch, TaskRead, TaskUpdate
 from utils import build_welcome_message
 
 
@@ -39,7 +44,8 @@ async def add_security_headers(request: Request, call_next):
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     response.headers["X-XSS-Protection"] = "0"
     # Content-Security-Policy suitable for JSON REST APIs (restricts frame embedding and execution)
-    response.headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'"
+    if request.url.path not in {"/docs", "/redoc"}:
+        response.headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'"
     return response
 
 
@@ -150,6 +156,9 @@ async def general_exception_handler(request: Request, exc: Exception):
 app.include_router(users_router)
 app.include_router(tickets_router)
 app.include_router(auth_router)
+app.include_router(triage_router)
+app.include_router(agent_router)
+app.include_router(mcp_router)
 
 
 # ==========================================
@@ -160,6 +169,59 @@ app.include_router(auth_router)
 def read_root() -> dict[str, str]:
     """Return the application welcome message."""
     return {"message": build_welcome_message(settings.app_title)}
+
+
+# ==========================================
+# Chat Streaming Endpoint (Gemini)
+# ==========================================
+
+@app.post("/chat")
+def chat_stream(request: Request, body: ChatRequest):
+    """Stream AI responses progressively from Google Gemini."""
+    api_key = settings.google_generative_ai_api_key or os.getenv("GOOGLE_GENERATIVE_AI_API_KEY", "")
+    if not api_key:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Gemini API key is not configured.",
+        )
+
+    model_name = settings.gemini_model or os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+
+    def generate_chunks():
+        client = genai.Client(api_key=api_key)
+        try:
+            response = client.models.generate_content_stream(
+                model=model_name,
+                contents=body.message,
+            )
+            for chunk in response:
+                if chunk.text:
+                    yield chunk.text
+            return
+        except Exception as exc:
+            err_msg = str(exc)
+            # Automatic fallback if configured model is deprecated/not found for this key
+            if "404" in err_msg or "NOT_FOUND" in err_msg or "no longer available" in err_msg.lower():
+                fallback_model = "gemini-3.5-flash"
+                if model_name != fallback_model:
+                    try:
+                        fallback_response = client.models.generate_content_stream(
+                            model=fallback_model,
+                            contents=body.message,
+                        )
+                        for chunk in fallback_response:
+                            if chunk.text:
+                                yield chunk.text
+                        return
+                    except Exception:
+                        pass
+            # Sanitize errors to avoid leaking secrets/paths
+            yield "\n[Error: Unable to complete streaming response]"
+
+    return StreamingResponse(
+        generate_chunks(),
+        media_type="text/plain; charset=utf-8",
+    )
 
 
 def check_task_access(task: TaskModel, current_user: User) -> None:

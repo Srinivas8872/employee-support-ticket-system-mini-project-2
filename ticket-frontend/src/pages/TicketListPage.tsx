@@ -17,9 +17,15 @@ import type { User } from '../types/user.ts';
 
 interface TicketListPageProps {
   onSelectTicket?: (ticketId: number) => void;
+  currentUser?: User | null;
+  onLogout?: () => void;
 }
 
-export const TicketListPage: FC<TicketListPageProps> = ({ onSelectTicket }) => {
+export const TicketListPage: FC<TicketListPageProps> = ({
+  onSelectTicket,
+  currentUser,
+  onLogout,
+}) => {
   // Remote tickets state
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [totalCount, setTotalCount] = useState<number>(0);
@@ -144,7 +150,7 @@ export const TicketListPage: FC<TicketListPageProps> = ({ onSelectTicket }) => {
 
   return (
     <div style={{ backgroundColor: '#f8fafc', minHeight: '100vh', width: '100%' }}>
-      <Header />
+      <Header currentUser={currentUser} onLogout={onLogout} />
 
       <PageContainer>
         {/* Dashboard Title & Actions */}

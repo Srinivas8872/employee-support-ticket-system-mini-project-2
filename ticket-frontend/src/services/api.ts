@@ -71,6 +71,17 @@ export async function apiRequest<T = void>(
     ...(customHeaders as Record<string, string> | undefined),
   };
 
+  // Automatically attach Authorization header if user is authenticated
+  if (typeof window !== 'undefined') {
+    const token = localStorage.getItem('support_portal_token');
+    const hasAuthHeader = Object.keys(headers).some(
+      (h) => h.toLowerCase() === 'authorization'
+    );
+    if (token && !hasAuthHeader) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+  }
+
   let serializedBody: BodyInit | undefined;
   if (body !== undefined && body !== null) {
     if (typeof body === 'string') {
@@ -123,6 +134,18 @@ export async function apiRequest<T = void>(
 
   // Handle HTTP Error responses
   if (!response.ok) {
+    // If receiving a 401 Unauthorized on a protected route, clear session and dispatch notification
+    if (
+      response.status === 401 &&
+      !endpoint.includes('/token') &&
+      !endpoint.includes('/auth/register') &&
+      typeof window !== 'undefined'
+    ) {
+      localStorage.removeItem('support_portal_token');
+      localStorage.removeItem('support_portal_user');
+      window.dispatchEvent(new CustomEvent('auth:unauthorized'));
+    }
+
     let errorMessage = `Request failed with status ${response.status}: ${response.statusText}`;
     let problemDetails: ProblemDetails | undefined;
 

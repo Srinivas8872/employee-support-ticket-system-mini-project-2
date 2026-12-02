@@ -30,6 +30,9 @@ async function getAuthToken(
 }
 
 async function attachAuthAndNavigate(page: Page, token: string) {
+  await page.addInitScript((jwt) => {
+    window.localStorage.setItem('support_portal_token', jwt);
+  }, token);
   await page.route('**/api/v1/**', async (route) => {
     const headers = {
       ...route.request().headers(),

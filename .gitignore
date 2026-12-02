@@ -45,3 +45,7 @@ fs-api/semgrep-*.txt
 # Generated reports and API output
 ticket-frontend/reports/
 fs-api/openapi.json
+
+# Python coverage files
+.coverage
+htmlcov/

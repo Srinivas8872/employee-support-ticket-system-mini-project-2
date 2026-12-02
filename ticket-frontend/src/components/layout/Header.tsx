@@ -1,6 +1,16 @@
 import type { FC } from 'react';
+import type { User } from '../../types/user.ts';
+import { getUser } from '../../services/authService.ts';
+import { Button } from '../common/Button.tsx';
 
-export const Header: FC = () => {
+interface HeaderProps {
+  currentUser?: User | null;
+  onLogout?: () => void;
+}
+
+export const Header: FC<HeaderProps> = ({ currentUser, onLogout }) => {
+  const user = currentUser !== undefined ? currentUser : getUser();
+
   return (
     <header
       style={{
@@ -60,7 +70,7 @@ export const Header: FC = () => {
           </div>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
           <span
             style={{
               display: 'inline-flex',
@@ -86,6 +96,51 @@ export const Header: FC = () => {
             />
             Connected to API
           </span>
+
+          {user && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <div style={{ textAlign: 'right' }}>
+                <span
+                  id="user-display-name"
+                  style={{
+                    display: 'block',
+                    fontSize: '0.875rem',
+                    fontWeight: 600,
+                    color: '#0f172a',
+                    lineHeight: 1.2,
+                  }}
+                >
+                  {user.name}
+                </span>
+                <span
+                  id="user-role-badge"
+                  style={{
+                    display: 'inline-block',
+                    fontSize: '0.75rem',
+                    fontWeight: 500,
+                    color: user.role === 'support_staff' ? '#7c2d12' : '#1e40af',
+                    backgroundColor: user.role === 'support_staff' ? '#ffedd5' : '#dbeafe',
+                    padding: '1px 6px',
+                    borderRadius: '4px',
+                  }}
+                >
+                  {user.role === 'support_staff' ? 'Support Staff' : 'Employee'}
+                </span>
+              </div>
+
+              {onLogout && (
+                <Button
+                  id="user-logout-button"
+                  type="button"
+                  variant="outline"
+                  onClick={onLogout}
+                  style={{ padding: '6px 12px', fontSize: '0.8125rem' }}
+                >
+                  Sign Out
+                </Button>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </header>

@@ -1,13 +1,65 @@
 import { useEffect, useState, type FC } from 'react';
 import { TicketListPage } from './pages/TicketListPage.tsx';
 import { TicketDetailPage } from './pages/TicketDetailPage.tsx';
+import { AuthPage } from './pages/AuthPage.tsx';
+import { restoreSession, logout } from './services/authService.ts';
+import type { User } from './types/user.ts';
+import { Spinner } from './components/common/Spinner.tsx';
 
 export const App: FC = () => {
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [isInitializing, setIsInitializing] = useState<boolean>(true);
+
   const [selectedTicketId, setSelectedTicketId] = useState<number | null>(() => {
     const params = new URLSearchParams(window.location.search);
     const id = params.get('ticketId');
     return id ? Number(id) : null;
   });
+
+  // Restore session on app load
+  useEffect(() => {
+    let isCancelled = false;
+    const initAuth = async () => {
+      try {
+        const user = await restoreSession();
+        if (!isCancelled) {
+          setCurrentUser(user);
+        }
+      } catch {
+        if (!isCancelled) {
+          setCurrentUser(null);
+        }
+      } finally {
+        if (!isCancelled) {
+          setIsInitializing(false);
+        }
+      }
+    };
+
+    initAuth();
+
+    const handleUnauthorized = () => {
+      setCurrentUser(null);
+    };
+
+    const handleLogoutEvent = () => {
+      setCurrentUser(null);
+    };
+
+    window.addEventListener('auth:unauthorized', handleUnauthorized);
+    window.addEventListener('auth:logout', handleLogoutEvent);
+
+    return () => {
+      isCancelled = true;
+      window.removeEventListener('auth:unauthorized', handleUnauthorized);
+      window.removeEventListener('auth:logout', handleLogoutEvent);
+    };
+  }, []);
+
+  const handleLogout = () => {
+    logout();
+    setCurrentUser(null);
+  };
 
   const handleSelectTicket = (id: number) => {
     setSelectedTicketId(id);
@@ -34,11 +86,35 @@ export const App: FC = () => {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
+  if (isInitializing) {
+    return (
+      <div
+        style={{
+          minHeight: '100vh',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: '#f8fafc',
+          gap: '12px',
+        }}
+      >
+        <Spinner size="large" label="Loading session..." />
+      </div>
+    );
+  }
+
+  if (!currentUser) {
+    return <AuthPage onLoginSuccess={(user) => setCurrentUser(user)} />;
+  }
+
   if (selectedTicketId !== null) {
     return (
       <TicketDetailPage
         ticketId={selectedTicketId}
         onBack={handleBack}
+        currentUser={currentUser}
+        onLogout={handleLogout}
       />
     );
   }
@@ -46,6 +122,8 @@ export const App: FC = () => {
   return (
     <TicketListPage
       onSelectTicket={handleSelectTicket}
+      currentUser={currentUser}
+      onLogout={handleLogout}
     />
   );
 };

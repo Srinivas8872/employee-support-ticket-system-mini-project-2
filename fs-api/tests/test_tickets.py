@@ -89,6 +89,30 @@ def test_create_ticket_unauthenticated_returns_401(client):
     assert data["title"] == "Unauthorized"
 
 
+@pytest.mark.parametrize(
+    "invalid_payload",
+    [
+        {"title": "", "category": "General", "priority": "low"},
+        {"title": "   ", "category": "General", "priority": "low"},
+        {"title": "Valid Title", "category": "", "priority": "low"},
+        {"title": "Valid Title", "category": "General", "priority": "urgent"},
+    ],
+    ids=["empty_title", "whitespace_title", "empty_category", "invalid_priority"],
+)
+def test_create_ticket_rejects_invalid_payloads(client, invalid_payload):
+    """Empty/whitespace title, empty category, and invalid priority return HTTP 422 Problem Details."""
+    _, headers = create_sample_user(client, email="ticket_invalid_create@example.com")
+    response = client.post("/api/v1/tickets", json=invalid_payload, headers=headers)
+
+    assert response.status_code == 422
+    assert "application/problem+json" in response.headers.get("content-type", "")
+    data = response.json()
+    assert data["type"] == "about:blank"
+    assert data["title"] == "Unprocessable Entity"
+    assert data["status"] == 422
+    assert data["detail"] == "Invalid request data"
+
+
 # ==========================================
 # 2. Ticket Retrieval Tests
 # ==========================================

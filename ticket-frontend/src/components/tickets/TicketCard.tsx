@@ -104,11 +104,10 @@ export const TicketCard: FC<TicketCardProps> = ({ ticket, onSelect }) => {
             ticket.is_overdue && ticket.status !== 'resolved' && ticket.status !== 'closed'
               ? '#fef2f2'
               : '#f8fafc',
-          border: `1px solid ${
-            ticket.is_overdue && ticket.status !== 'resolved' && ticket.status !== 'closed'
-              ? '#fecaca'
-              : '#e2e8f0'
-          }`,
+          border: `1px solid ${ticket.is_overdue && ticket.status !== 'resolved' && ticket.status !== 'closed'
+            ? '#fecaca'
+            : '#e2e8f0'
+            }`,
           padding: '6px 10px',
           borderRadius: '6px',
         }}

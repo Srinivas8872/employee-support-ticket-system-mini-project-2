@@ -1,6 +1,11 @@
 
+from datetime import datetime, timedelta, timezone
+
+import jwt
+
+from config import settings
 from models import User, UserRole
-from security.auth import decode_access_token, verify_password
+from security.auth import create_access_token, decode_access_token, verify_password
 
 
 def register_test_user(client, email="test@example.com"):
@@ -93,3 +98,40 @@ def test_login_rejects_wrong_password(client):
 
     assert response.status_code == 401
     assert response.headers["www-authenticate"] == "Bearer"
+
+
+def _assert_rejected_credentials(client, token: str) -> None:
+    """Assert that a Bearer token is rejected with HTTP 401 and Problem Details."""
+    response = client.get(
+        "/api/v1/tickets",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert response.status_code == 401
+    assert response.headers.get("www-authenticate") == "Bearer"
+    assert "application/problem+json" in response.headers.get("content-type", "")
+    data = response.json()
+    assert data["status"] == 401
+    assert data["detail"] == "Could not validate credentials"
+
+
+def test_jwt_missing_sub_claim_returns_401(client):
+    """A valid, unexpired JWT without a 'sub' claim returns HTTP 401."""
+    now = datetime.now(timezone.utc)
+    token = jwt.encode(
+        {"iat": now, "exp": now + timedelta(minutes=15)},
+        settings.jwt_secret_key,
+        algorithm=settings.jwt_algorithm,
+    )
+    _assert_rejected_credentials(client, token)
+
+
+def test_jwt_non_integer_sub_claim_returns_401(client):
+    """A valid, unexpired JWT with a non-integer 'sub' claim returns HTTP 401."""
+    token = create_access_token("abc")
+    _assert_rejected_credentials(client, token)
+
+
+def test_jwt_nonexistent_user_id_returns_401(client):
+    """A valid, unexpired JWT referencing a missing user ID returns HTTP 401."""
+    token = create_access_token("999999")
+    _assert_rejected_credentials(client, token)

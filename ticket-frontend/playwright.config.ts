@@ -23,7 +23,7 @@ export default defineConfig({
       command: 'uv run python -m uvicorn main:app --host 127.0.0.1 --port 8000',
       cwd: backendDir,
       url: 'http://127.0.0.1:8000/',
-      reuseExistingServer: !process.env.CI,
+      reuseExistingServer: false,
       timeout: 30000,
       stdout: 'pipe',
       stderr: 'pipe',
@@ -35,13 +35,23 @@ export default defineConfig({
     {
       command: 'npm run dev -- --host 127.0.0.1',
       url: 'http://127.0.0.1:5173',
-      reuseExistingServer: !process.env.CI,
+      reuseExistingServer: false,
       timeout: 30000,
       stdout: 'pipe',
       stderr: 'pipe',
       env: {
         VITE_API_BASE_URL: 'http://127.0.0.1:8000',
+        VITE_AI_SERVICE_URL: 'http://localhost:3001',
       },
+    },
+    {
+      command: 'node dist/index.js',
+      cwd: path.resolve(__dirname, '../ai-service'),
+      url: 'http://localhost:3001/health',
+      reuseExistingServer: false,
+      timeout: 30000,
+      stdout: 'pipe',
+      stderr: 'pipe',
     },
   ],
 });
