@@ -265,3 +265,39 @@ class TriageMetadata(BaseModel):
 
 class TriageResult(TriageResponse):
     metadata: TriageMetadata
+
+
+# ==========================================
+# Knowledge-Base Semantic Search Schemas
+# ==========================================
+
+class KnowledgeBaseSearchRequest(BaseModel):
+    query: str = Field(min_length=1, max_length=1000)
+    top_k: int = Field(default=3, ge=1, le=10)
+
+    @field_validator("query")
+    @classmethod
+    def validate_search_query(cls, v: str) -> str:
+        return validate_clean_string(v, "Query")
+
+    @field_validator("top_k", mode="before")
+    @classmethod
+    def reject_boolean_top_k(cls, v: object) -> object:
+        if isinstance(v, bool):
+            raise ValueError("top_k must be an integer")
+        return v
+
+
+class SimilarTicketMatch(BaseModel):
+    ticket_id: int
+    title: str
+    category: str
+    priority: str
+    similarity_score: float = Field(ge=0.0, le=1.0)
+
+
+class KnowledgeBaseSearchResponse(BaseModel):
+    query: str
+    top_k: int
+    total_results: int
+    results: list[SimilarTicketMatch]

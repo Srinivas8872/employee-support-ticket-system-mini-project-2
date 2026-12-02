@@ -49,3 +49,6 @@ fs-api/openapi.json
 # Python coverage files
 .coverage
 htmlcov/
+
+# ChromaDB persistent vector storage
+fs-api/chroma_db/

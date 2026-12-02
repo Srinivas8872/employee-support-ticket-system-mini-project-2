@@ -1,9 +1,11 @@
 import { useEffect, useState, type FC } from 'react';
 import { TicketListPage } from './pages/TicketListPage.tsx';
 import { TicketDetailPage } from './pages/TicketDetailPage.tsx';
+import { KnowledgeBaseSearchPage } from './pages/KnowledgeBaseSearchPage.tsx';
 import { AuthPage } from './pages/AuthPage.tsx';
 import { restoreSession, logout } from './services/authService.ts';
 import type { User } from './types/user.ts';
+import type { AppView } from './types/knowledgeBase.ts';
 import { Spinner } from './components/common/Spinner.tsx';
 
 export const App: FC = () => {
@@ -14,6 +16,11 @@ export const App: FC = () => {
     const params = new URLSearchParams(window.location.search);
     const id = params.get('ticketId');
     return id ? Number(id) : null;
+  });
+
+  const [activeView, setActiveView] = useState<AppView>(() => {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('view') === 'knowledge-base' ? 'knowledge-base' : 'tickets';
   });
 
   // Restore session on app load
@@ -62,8 +69,10 @@ export const App: FC = () => {
   };
 
   const handleSelectTicket = (id: number) => {
+    setActiveView('tickets');
     setSelectedTicketId(id);
     const url = new URL(window.location.href);
+    url.searchParams.delete('view');
     url.searchParams.set('ticketId', String(id));
     window.history.pushState({}, '', url.toString());
   };
@@ -75,11 +84,25 @@ export const App: FC = () => {
     window.history.pushState({}, '', url.toString());
   };
 
+  const handleNavigate = (view: AppView) => {
+    setActiveView(view);
+    setSelectedTicketId(null);
+    const url = new URL(window.location.href);
+    url.searchParams.delete('ticketId');
+    if (view === 'knowledge-base') {
+      url.searchParams.set('view', 'knowledge-base');
+    } else {
+      url.searchParams.delete('view');
+    }
+    window.history.pushState({}, '', url.toString());
+  };
+
   useEffect(() => {
     const handlePopState = () => {
       const params = new URLSearchParams(window.location.search);
       const id = params.get('ticketId');
       setSelectedTicketId(id ? Number(id) : null);
+      setActiveView(params.get('view') === 'knowledge-base' ? 'knowledge-base' : 'tickets');
     };
 
     window.addEventListener('popstate', handlePopState);
@@ -115,6 +138,17 @@ export const App: FC = () => {
         onBack={handleBack}
         currentUser={currentUser}
         onLogout={handleLogout}
+        onNavigate={handleNavigate}
+      />
+    );
+  }
+
+  if (activeView === 'knowledge-base') {
+    return (
+      <KnowledgeBaseSearchPage
+        currentUser={currentUser}
+        onLogout={handleLogout}
+        onNavigate={handleNavigate}
       />
     );
   }
@@ -124,6 +158,7 @@ export const App: FC = () => {
       onSelectTicket={handleSelectTicket}
       currentUser={currentUser}
       onLogout={handleLogout}
+      onNavigate={handleNavigate}
     />
   );
 };
