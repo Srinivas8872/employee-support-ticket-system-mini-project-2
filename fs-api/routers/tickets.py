@@ -1,4 +1,5 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -61,7 +62,7 @@ def create_ticket(
         else ticket_in.priority
     )
 
-    created_now = datetime.now(timezone.utc)
+    created_now = datetime.now(UTC)
     deadline = calculate_sla_deadline(created_now, priority_val)
 
     new_ticket = Ticket(
@@ -81,12 +82,12 @@ def create_ticket(
         db.commit()
         db.refresh(new_ticket)
         return new_ticket
-    except IntegrityError:
+    except IntegrityError as exc:
         db.rollback()
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Database integrity conflict occurred while creating ticket.",
-        )
+        ) from exc
 
 
 @router.get(
@@ -195,18 +196,18 @@ def patch_ticket(
     if "priority" in update_data:
         ticket.sla_deadline = calculate_sla_deadline(ticket.created_at, ticket.priority)
 
-    ticket.updated_at = datetime.now(timezone.utc)
+    ticket.updated_at = datetime.now(UTC)
 
     try:
         db.commit()
         db.refresh(ticket)
         return ticket
-    except IntegrityError:
+    except IntegrityError as exc:
         db.rollback()
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Database integrity conflict occurred while updating ticket.",
-        )
+        ) from exc
 
 
 @router.delete(
@@ -271,12 +272,12 @@ def create_comment(
         db.commit()
         db.refresh(new_comment)
         return new_comment
-    except IntegrityError:
+    except IntegrityError as exc:
         db.rollback()
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Database integrity conflict occurred while creating comment.",
-        )
+        ) from exc
 
 
 @router.get(

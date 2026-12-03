@@ -36,7 +36,40 @@ dev = [
     "httpx>=0.28.1",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
+    "ruff>=0.17.6",
 ]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py314"
+line-length = 88
+
+[tool.ruff.lint]
+# Reproducible baseline for FastAPI on Python 3.14:
+# - E4, E7, E9: pycodestyle import placement, statement, and runtime/syntax errors
+# - F: Pyflakes (unused imports/variables, undefined names, duplicate definitions)
+# - B: flake8-bugbear (likely bugs and exception chaining; FastAPI Depends/Query exempted below)
+# - I: isort (deterministic import ordering)
+# - UP: pyupgrade (Python 3.14 upgrades such as datetime.UTC)
+# - RUF100: unused-noqa check to keep inline suppressions accurate
+select = ["E4", "E7", "E9", "F", "B", "I", "UP", "RUF100"]
+ignore = [
+    # SQLAlchemy ORM models use string forward references across mutually-referencing classes.
+    "UP037",
+    # Preserves `(str, enum.Enum)` stringification behavior (`str(member)`).
+    "UP042",
+]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query"]
+
+[tool.ruff.lint.isort]
+known-third-party = ["alembic"]
+
+[tool.ruff.lint.per-file-ignores]
+# Historical Alembic migrations are generated schema snapshots and must not be modified.
+"alembic/versions/*.py" = ["I001", "UP007", "UP035"]
+# Alembic env.py imports models/database only after configuring logging.
+"alembic/env.py" = ["E402"]

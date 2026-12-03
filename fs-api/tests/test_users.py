@@ -1,9 +1,7 @@
 import pytest
-from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 
-from models import Comment, Ticket, TicketPriority, TicketStatus, User, UserRole
-
+from models import Ticket, TicketPriority, TicketStatus, User
 
 # ==========================================
 # A. User Creation Tests

@@ -1,12 +1,12 @@
 import enum
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
+
 from sqlalchemy import (
     Boolean,
     CheckConstraint,
     Date,
     DateTime,
     ForeignKey,
-    Integer,
     String,
     Text,
     func,
@@ -14,7 +14,6 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from database import Base
-
 
 # ==========================================
 # Existing Models (Preserved without changes)
@@ -105,7 +104,7 @@ class User(Base):
     role: Mapped[str] = mapped_column(String(50), nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
-        default=lambda: datetime.now(timezone.utc),
+        default=lambda: datetime.now(UTC),
         server_default=func.now(),
         nullable=False,
     )
@@ -137,15 +136,15 @@ class Ticket(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False, index=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
-        default=lambda: datetime.now(timezone.utc),
+        default=lambda: datetime.now(UTC),
         server_default=func.now(),
         nullable=False,
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
-        default=lambda: datetime.now(timezone.utc),
+        default=lambda: datetime.now(UTC),
         server_default=func.now(),
-        onupdate=lambda: datetime.now(timezone.utc),
+        onupdate=lambda: datetime.now(UTC),
         nullable=False,
     )
     sla_deadline: Mapped[datetime] = mapped_column(
@@ -167,12 +166,12 @@ class Ticket(Base):
         """Dynamically evaluate whether the active ticket is past its SLA deadline."""
         if self.status in (TicketStatus.RESOLVED.value, TicketStatus.CLOSED.value):
             return False
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         deadline = self.sla_deadline
         if deadline is None:
             return False
         if deadline.tzinfo is None:
-            deadline = deadline.replace(tzinfo=timezone.utc)
+            deadline = deadline.replace(tzinfo=UTC)
         return now >= deadline
 
 
@@ -193,7 +192,7 @@ class Comment(Base):
     )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
-        default=lambda: datetime.now(timezone.utc),
+        default=lambda: datetime.now(UTC),
         server_default=func.now(),
         nullable=False,
     )

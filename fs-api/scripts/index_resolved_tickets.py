@@ -4,15 +4,15 @@
 from __future__ import annotations
 
 import argparse
-from pathlib import Path
 import sys
+from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 FS_API_DIR = SCRIPT_DIR.parent
 if str(FS_API_DIR) not in sys.path:
     sys.path.insert(0, str(FS_API_DIR))
 
-from dotenv import load_dotenv
+from dotenv import load_dotenv  # noqa: E402
 
 load_dotenv(FS_API_DIR / ".env")
 

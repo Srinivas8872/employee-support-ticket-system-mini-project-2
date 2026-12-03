@@ -87,13 +87,13 @@ def search_knowledge_base(
         raise HTTPException(
             status_code=422,
             detail="Invalid search query.",
-        )
+        ) from exc
     except Exception as exc:
         logger.warning("Knowledge-base embedding failed: %s", type(exc).__name__)
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="AI search embedding service is temporarily unavailable.",
-        )
+        ) from exc
 
     try:
         raw_matches = vector_store.search_similar_tickets(
@@ -105,7 +105,7 @@ def search_knowledge_base(
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Knowledge-base search is temporarily unavailable.",
-        )
+        ) from exc
 
     results: list[SimilarTicketMatch] = []
     seen_ticket_ids: set[int] = set()

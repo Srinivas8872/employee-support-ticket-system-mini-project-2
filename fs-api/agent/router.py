@@ -6,19 +6,19 @@ Endpoints:
 - POST /api/v1/agent/approve
 """
 
-from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
 import os
 import threading
-from typing import Any
 import uuid
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+from typing import Any
 
+from agents import Runner, RunState, ToolApprovalItem
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from agent.ticket_agent import AgentUserContext, ticket_assistant_agent
-from agents import Runner, RunState, ToolApprovalItem
 from database import get_db
 from models import User
 from routers.auth import get_current_user
@@ -107,7 +107,7 @@ DEFAULT_TTL_MINUTES = 15
 
 def _clean_expired_sessions_locked() -> None:
     """Prune expired sessions while lock is held."""
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     expired_keys = [
         k for k, s in _session_store.items() if now >= s.expires_at
     ]
@@ -123,7 +123,7 @@ def store_pending_session(
     ttl_minutes: int = DEFAULT_TTL_MINUTES,
 ) -> None:
     """Store an interrupted agent session bound to the authenticated owner."""
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     expires_at = now + timedelta(minutes=ttl_minutes)
     with _store_lock:
         _clean_expired_sessions_locked()
@@ -139,7 +139,7 @@ def store_pending_session(
 
 def get_pending_session(session_id: str) -> PendingAgentSession | None:
     """Retrieve a pending session if it exists and has not expired."""
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     with _store_lock:
         session = _session_store.get(session_id)
         if session is None:
@@ -152,7 +152,7 @@ def get_pending_session(session_id: str) -> PendingAgentSession | None:
 
 def pop_pending_session(session_id: str) -> PendingAgentSession | None:
     """Atomically remove and return a pending session to prevent reuse."""
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     with _store_lock:
         session = _session_store.pop(session_id, None)
         if session is None:
@@ -221,7 +221,7 @@ async def agent_chat(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Agent execution encountered an error: {exc}",
-        )
+        ) from exc
 
     # Check for interruptions requiring approval
     state = result.to_state()
@@ -321,7 +321,7 @@ async def agent_approve(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Resuming agent execution failed: {exc}",
-        )
+        ) from exc
 
     return AgentApproveResponse(
         session_id=body.session_id,

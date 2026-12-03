@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 # Fixed SLA policies (continuous calendar hours including weekends)
@@ -22,7 +22,7 @@ def _normalize_enum_value(value: Any) -> str:
 def _ensure_utc(dt: datetime) -> datetime:
     """Attach UTC timezone information only when a datetime is naive."""
     if dt.tzinfo is None:
-        return dt.replace(tzinfo=timezone.utc)
+        return dt.replace(tzinfo=UTC)
     return dt
 
 
@@ -52,6 +52,6 @@ def is_ticket_overdue(
     if status_str in ("resolved", "closed"):
         return False
 
-    now = current_time or datetime.now(timezone.utc)
+    now = current_time or datetime.now(UTC)
     deadline = _ensure_utc(sla_deadline)
     return now >= deadline

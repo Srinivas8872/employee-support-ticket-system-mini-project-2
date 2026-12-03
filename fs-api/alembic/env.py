@@ -1,9 +1,7 @@
 from logging.config import fileConfig
 
-from sqlalchemy import engine_from_config
-from sqlalchemy import pool
-
 from alembic import context
+from sqlalchemy import engine_from_config, pool
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
@@ -15,8 +13,8 @@ if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
 # Import SQLAlchemy Base and database models
+import models  # noqa: F401
 from database import Base
-import models
 
 # Provide model metadata for Alembic autogeneration
 target_metadata = Base.metadata

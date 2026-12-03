@@ -6,9 +6,9 @@ Exposes two tools:
 - add_comment: Write tool requiring human-in-the-loop approval before database commit.
 """
 
+import sys
 from dataclasses import dataclass
 from pathlib import Path
-import sys
 from typing import Any
 
 # Ensure fs-api root is on sys.path
@@ -16,9 +16,10 @@ FS_API_DIR = Path(__file__).resolve().parent.parent
 if str(FS_API_DIR) not in sys.path:
     sys.path.insert(0, str(FS_API_DIR))
 
-from agents import Agent, Runner, RunContextWrapper, function_tool
-from database import SessionLocal
-from models import Comment, Ticket
+from agents import Agent, RunContextWrapper, function_tool  # noqa: E402
+
+from database import SessionLocal  # noqa: E402
+from models import Comment, Ticket  # noqa: E402
 
 
 # -----------------------------------------------------------------------------
@@ -41,9 +42,9 @@ def get_user_id_from_context(ctx: RunContextWrapper[Any]) -> int:
     if isinstance(context, dict):
         user_id = context.get("user_id") or context.get("id")
     elif hasattr(context, "user_id"):
-        user_id = getattr(context, "user_id")
+        user_id = context.user_id
     elif hasattr(context, "id"):
-        user_id = getattr(context, "id")
+        user_id = context.id
     else:
         raise ValueError(f"Unrecognized user context type: {type(context)}")
 

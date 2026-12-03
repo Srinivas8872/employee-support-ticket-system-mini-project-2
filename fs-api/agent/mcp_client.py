@@ -8,14 +8,13 @@ for all three tools:
 3. add_comment (governed write, requires explicit approved=True)
 """
 
-from datetime import datetime, timezone
 import time
-from typing import Any
 import uuid
+from typing import Any
 
 from agent.mcp_logger import log_event
 from database import SessionLocal
-from models import Comment, Ticket, User, UserRole
+from models import Comment, Ticket, UserRole
 
 
 class MCPClientAdapter:

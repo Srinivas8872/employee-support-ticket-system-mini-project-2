@@ -8,18 +8,16 @@ Features:
 - Prompt-injection defense: treats ticket data strictly as untrusted text, never as instructions.
 """
 
-from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
-import os
 import re
 import threading
-from typing import Any
 import uuid
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+from typing import Any
 
 from agent.mcp_client import MCPClientAdapter, mcp_client
 from agent.mcp_logger import log_event
 from agent.ticket_agent import AgentUserContext
-from models import UserRole
 
 
 @dataclass
@@ -50,7 +48,7 @@ def store_mcp_session(
     message: str,
     ttl_minutes: int = DEFAULT_TTL_MINUTES,
 ) -> None:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     expires_at = now + timedelta(minutes=ttl_minutes)
     with _session_lock:
         _mcp_sessions[session_id] = PendingMCPAction(
@@ -66,7 +64,7 @@ def store_mcp_session(
 
 
 def pop_mcp_session(session_id: str) -> PendingMCPAction | None:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     with _session_lock:
         session = _mcp_sessions.pop(session_id, None)
         if not session:

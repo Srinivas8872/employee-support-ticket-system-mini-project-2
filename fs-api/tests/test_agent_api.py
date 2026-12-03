@@ -15,9 +15,9 @@ Covers:
 12. Preservation of existing ticket endpoints.
 """
 
-from datetime import datetime, timedelta, timezone
-from unittest.mock import AsyncMock, MagicMock, patch
 import uuid
+from datetime import UTC, datetime, timedelta
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 from fastapi.testclient import TestClient
@@ -25,23 +25,16 @@ from sqlalchemy import create_engine, event, text
 from sqlalchemy.orm import sessionmaker
 
 from agent.router import (
-    PendingAgentSession,
     clear_session_store,
-    get_pending_session,
     store_pending_session,
 )
 from agent.ticket_agent import (
-    AgentUserContext,
-    add_comment,
-    get_user_id_from_context,
-    search_tickets,
     ticket_assistant_agent,
 )
 from database import Base, get_db
 from main import app
 from models import Comment, Ticket, TicketPriority, TicketStatus, User, UserRole
 from security.auth import create_access_token
-
 
 # =============================================================================
 # Isolated In-Memory Test Database (Fast & Zero File Locks)
@@ -144,7 +137,7 @@ def sample_ticket(db_session, auth_headers):
         priority=TicketPriority.MEDIUM.value,
         status=TicketStatus.OPEN.value,
         user_id=user.id,
-        sla_deadline=datetime.now(timezone.utc) + timedelta(hours=24),
+        sla_deadline=datetime.now(UTC) + timedelta(hours=24),
     )
     db_session.add(ticket)
     db_session.commit()
@@ -206,8 +199,6 @@ def test_5_add_comment_requires_approval():
 
 def test_6_pending_approval_returned_without_adding_comment(client, auth_headers, sample_ticket, db_session):
     """Scenario 6: When add_comment is requested, execution interrupts and returns approval request."""
-    user = auth_headers["user"]
-
     # Mock tool approval item
     mock_item = MagicMock()
     mock_item.call_id = "call_123"

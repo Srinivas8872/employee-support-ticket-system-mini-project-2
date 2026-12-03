@@ -4,9 +4,9 @@ Records every tool interaction, approval lifecycle event, step count, and execut
 with correlation IDs and timestamps. Never logs sensitive credentials, passwords, or tokens.
 """
 
-from dataclasses import asdict, dataclass
-from datetime import datetime, timezone
 import threading
+from dataclasses import asdict, dataclass
+from datetime import UTC, datetime
 from typing import Any
 
 
@@ -39,7 +39,7 @@ def log_event(
     details: dict[str, Any] | None = None,
 ) -> MCPLogEntry:
     """Record an audit event into the structured log buffer."""
-    now_iso = datetime.now(timezone.utc).isoformat()
+    now_iso = datetime.now(UTC).isoformat()
     # Sanitize details: strip any accidentally passed secrets
     clean_details: dict[str, Any] = {}
     if details:

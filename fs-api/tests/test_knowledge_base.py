@@ -1,6 +1,6 @@
 """Tests for the resolved-ticket knowledge-base indexing service and CLI script."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from unittest.mock import patch
 
 import chromadb
@@ -57,7 +57,7 @@ def _create_ticket(
     priority: str = TicketPriority.HIGH.value,
     status: str = TicketStatus.RESOLVED.value,
 ) -> Ticket:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     ticket = Ticket(
         title=title,
         description=description,
