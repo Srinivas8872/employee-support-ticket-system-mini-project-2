@@ -1,5 +1,5 @@
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import jwt
 
@@ -116,7 +116,7 @@ def _assert_rejected_credentials(client, token: str) -> None:
 
 def test_jwt_missing_sub_claim_returns_401(client):
     """A valid, unexpired JWT without a 'sub' claim returns HTTP 401."""
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     token = jwt.encode(
         {"iat": now, "exp": now + timedelta(minutes=15)},
         settings.jwt_secret_key,

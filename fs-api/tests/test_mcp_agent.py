@@ -11,20 +11,14 @@ Covers all 8 required scenarios:
 8. Scenario 8: Maximum steps and tool logging (step limit bounds, audit logs recorded)
 """
 
-from datetime import datetime, timedelta, timezone
 import uuid
+from datetime import UTC, datetime, timedelta
 
 import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, event, text
-from sqlalchemy.orm import sessionmaker
 
-from agent.mcp_agent import clear_mcp_sessions, mcp_agent
+from agent.mcp_agent import clear_mcp_sessions
 from agent.mcp_client import mcp_client
-from agent.mcp_logger import clear_logs, get_recent_logs
-from agent.ticket_agent import AgentUserContext
-from database import Base, get_db
-from main import app
+from agent.mcp_logger import clear_logs
 from models import Comment, Ticket, TicketPriority, TicketStatus, User, UserRole
 from security.auth import create_access_token
 
@@ -45,7 +39,7 @@ def make_ticket(
         priority=priority,
         status=status,
         user_id=user_id,
-        sla_deadline=datetime.now(timezone.utc) + timedelta(hours=24),
+        sla_deadline=datetime.now(UTC) + timedelta(hours=24),
     )
 
 

@@ -4,13 +4,13 @@
 from __future__ import annotations
 
 import argparse
-from datetime import datetime, timedelta, timezone
 import json
 import math
-from pathlib import Path
 import sys
 import tempfile
 import time
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from typing import Any
 from unittest.mock import patch
 
@@ -19,7 +19,7 @@ FS_API_DIR = SCRIPT_DIR.parent
 if str(FS_API_DIR) not in sys.path:
     sys.path.insert(0, str(FS_API_DIR))
 
-from dotenv import load_dotenv
+from dotenv import load_dotenv  # noqa: E402
 
 load_dotenv(FS_API_DIR / ".env")
 
@@ -160,7 +160,7 @@ def run_evaluation(
             db.commit()
             db.refresh(eval_user)
 
-            now = datetime.now(timezone.utc)
+            now = datetime.now(UTC)
             for item in tickets_data:
                 ticket = Ticket(
                     id=item["id"],

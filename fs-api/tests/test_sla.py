@@ -1,8 +1,6 @@
-from datetime import datetime, timedelta, timezone
-import pytest
-from models import TicketPriority, TicketStatus
-from utils import calculate_sla_deadline, is_ticket_overdue
+from datetime import UTC, datetime, timedelta
 
+from utils import calculate_sla_deadline, is_ticket_overdue
 
 # ==========================================
 # Helpers
@@ -38,52 +36,52 @@ def create_sample_user(
 
 def test_sla_deadline_calculation_high_priority():
     """High priority SLA deadline is calculated exactly 4 calendar hours from creation."""
-    base_time = datetime(2026, 11, 27, 10, 0, 0, tzinfo=timezone.utc)
+    base_time = datetime(2026, 11, 27, 10, 0, 0, tzinfo=UTC)
     deadline = calculate_sla_deadline(base_time, "high")
-    expected = datetime(2026, 11, 27, 14, 0, 0, tzinfo=timezone.utc)
+    expected = datetime(2026, 11, 27, 14, 0, 0, tzinfo=UTC)
     assert deadline == expected
     assert deadline - base_time == timedelta(hours=4)
 
 
 def test_sla_deadline_calculation_medium_priority():
     """Medium priority SLA deadline is calculated exactly 24 calendar hours from creation."""
-    base_time = datetime(2026, 11, 27, 10, 0, 0, tzinfo=timezone.utc)
+    base_time = datetime(2026, 11, 27, 10, 0, 0, tzinfo=UTC)
     deadline = calculate_sla_deadline(base_time, "medium")
-    expected = datetime(2026, 11, 28, 10, 0, 0, tzinfo=timezone.utc)
+    expected = datetime(2026, 11, 28, 10, 0, 0, tzinfo=UTC)
     assert deadline == expected
     assert deadline - base_time == timedelta(hours=24)
 
 
 def test_sla_deadline_calculation_low_priority():
     """Low priority SLA deadline is calculated exactly 72 calendar hours from creation."""
-    base_time = datetime(2026, 11, 27, 10, 0, 0, tzinfo=timezone.utc)
+    base_time = datetime(2026, 11, 27, 10, 0, 0, tzinfo=UTC)
     deadline = calculate_sla_deadline(base_time, "low")
-    expected = datetime(2026, 11, 30, 10, 0, 0, tzinfo=timezone.utc)
+    expected = datetime(2026, 11, 30, 10, 0, 0, tzinfo=UTC)
     assert deadline == expected
     assert deadline - base_time == timedelta(hours=72)
 
 
 def test_sla_deadline_continuous_calendar_hours_over_weekend():
     """SLA calculations use continuous calendar hours including weekends."""
-    friday_1800 = datetime(2026, 11, 27, 18, 0, 0, tzinfo=timezone.utc)
+    friday_1800 = datetime(2026, 11, 27, 18, 0, 0, tzinfo=UTC)
     # High priority (+4h) expires on Friday at 22:00 UTC
     high_deadline = calculate_sla_deadline(friday_1800, "high")
-    assert high_deadline == datetime(2026, 11, 27, 22, 0, 0, tzinfo=timezone.utc)
+    assert high_deadline == datetime(2026, 11, 27, 22, 0, 0, tzinfo=UTC)
 
     # Medium priority (+24h) expires on Saturday at 18:00 UTC
     med_deadline = calculate_sla_deadline(friday_1800, "medium")
-    assert med_deadline == datetime(2026, 11, 28, 18, 0, 0, tzinfo=timezone.utc)
+    assert med_deadline == datetime(2026, 11, 28, 18, 0, 0, tzinfo=UTC)
 
     # Low priority (+72h) expires on Monday at 18:00 UTC
     low_deadline = calculate_sla_deadline(friday_1800, "low")
-    assert low_deadline == datetime(2026, 11, 30, 18, 0, 0, tzinfo=timezone.utc)
+    assert low_deadline == datetime(2026, 11, 30, 18, 0, 0, tzinfo=UTC)
 
 
 def test_is_ticket_overdue_dynamic_evaluation():
     """Verify dynamic overdue evaluation across active and terminal ticket states."""
-    now = datetime(2026, 11, 27, 15, 0, 0, tzinfo=timezone.utc)
-    past_deadline = datetime(2026, 11, 27, 14, 0, 0, tzinfo=timezone.utc)
-    future_deadline = datetime(2026, 11, 27, 18, 0, 0, tzinfo=timezone.utc)
+    now = datetime(2026, 11, 27, 15, 0, 0, tzinfo=UTC)
+    past_deadline = datetime(2026, 11, 27, 14, 0, 0, tzinfo=UTC)
+    future_deadline = datetime(2026, 11, 27, 18, 0, 0, tzinfo=UTC)
 
     # Active states past deadline -> overdue
     assert is_ticket_overdue(past_deadline, "open", current_time=now) is True
@@ -270,7 +268,7 @@ def test_patch_priority_triggers_overdue_if_elapsed_exceeds_new_sla(client, db_s
     ticket_id = create_res.json()["id"]
 
     # Artificially age the ticket to 10 hours ago in test database
-    past_time = datetime.now(timezone.utc) - timedelta(hours=10)
+    past_time = datetime.now(UTC) - timedelta(hours=10)
     db_ticket = db_session.get(Ticket, ticket_id)
     db_ticket.created_at = past_time
     db_ticket.sla_deadline = past_time + timedelta(hours=72)
@@ -301,12 +299,12 @@ def test_dashboard_active_sla_counts(client, db_session):
     user_id, headers = create_sample_user(client, email="sla_dashboard_counts@example.com")
 
     # Create 2 tickets within SLA
-    t1 = client.post("/api/v1/tickets", json={"title": "T1", "category": "IT", "priority": "high", "user_id": user_id}, headers=headers).json()
-    t2 = client.post("/api/v1/tickets", json={"title": "T2", "category": "IT", "priority": "low", "user_id": user_id}, headers=headers).json()
+    client.post("/api/v1/tickets", json={"title": "T1", "category": "IT", "priority": "high", "user_id": user_id}, headers=headers)
+    client.post("/api/v1/tickets", json={"title": "T2", "category": "IT", "priority": "low", "user_id": user_id}, headers=headers)
 
     # Create 1 ticket that is overdue
     t3 = client.post("/api/v1/tickets", json={"title": "T3", "category": "IT", "priority": "high", "user_id": user_id}, headers=headers).json()
-    past_deadline = datetime.now(timezone.utc) - timedelta(hours=2)
+    past_deadline = datetime.now(UTC) - timedelta(hours=2)
     db_ticket3 = db_session.get(Ticket, t3["id"])
     db_ticket3.sla_deadline = past_deadline
     db_session.commit()
@@ -350,7 +348,7 @@ def test_resolved_and_closed_tickets_never_actively_overdue(client, db_session):
     ticket_id = create_res.json()["id"]
 
     # Set deadline in the past
-    past_time = datetime.now(timezone.utc) - timedelta(hours=5)
+    past_time = datetime.now(UTC) - timedelta(hours=5)
     db_ticket = db_session.get(Ticket, ticket_id)
     db_ticket.sla_deadline = past_time
     db_session.commit()
@@ -384,7 +382,7 @@ def test_reopen_ticket_reevaluates_overdue_state(client, db_session):
     ticket_id = create_res.json()["id"]
 
     # Set deadline in the past and status resolved
-    past_time = datetime.now(timezone.utc) - timedelta(hours=6)
+    past_time = datetime.now(UTC) - timedelta(hours=6)
     client.patch(f"/api/v1/tickets/{ticket_id}", json={"status": "resolved"}, headers=headers)
     db_ticket = db_session.get(Ticket, ticket_id)
     db_ticket.sla_deadline = past_time

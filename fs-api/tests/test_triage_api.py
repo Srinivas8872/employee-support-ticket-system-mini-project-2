@@ -1,14 +1,12 @@
-import asyncio
 import dataclasses
 import json
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 import pytest
 from fastapi.testclient import TestClient
 
 from main import app
 from routers import triage as triage_router
-from schemas import TriageCategory, TicketPriority
 
 
 @pytest.fixture(autouse=True)

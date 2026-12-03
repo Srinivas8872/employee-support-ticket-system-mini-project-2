@@ -5,10 +5,13 @@ import pytest
 from pydantic import ValidationError
 
 from models import TicketPriority
-from routers.triage import _call_gemini_sync, extract_and_parse_json, load_prompt_template
+from routers.triage import (
+    _call_gemini_sync,
+    extract_and_parse_json,
+    load_prompt_template,
+)
 from schemas import TriageCategory, TriageRequest, TriageResponse
 from security.pii import mask_emails, mask_phone_numbers, mask_pii, mask_ticket_pii
-
 
 # =============================================================================
 # 1. Triage Schemas Tests

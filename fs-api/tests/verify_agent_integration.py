@@ -15,35 +15,30 @@ Tests all 12 required scenarios directly:
 12. Preservation of existing ticket endpoints.
 """
 
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
 import sys
-from unittest.mock import AsyncMock, MagicMock, patch
 import uuid
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from unittest.mock import AsyncMock, MagicMock, patch
 
 # Ensure fs-api root is on sys.path
 FS_API_DIR = Path(__file__).resolve().parent.parent
 if str(FS_API_DIR) not in sys.path:
     sys.path.insert(0, str(FS_API_DIR))
 
-from fastapi.testclient import TestClient
+from fastapi.testclient import TestClient  # noqa: E402
 
-from agent.router import (
+from agent.router import (  # noqa: E402
     clear_session_store,
-    get_pending_session,
     store_pending_session,
 )
-from agent.ticket_agent import (
-    AgentUserContext,
-    add_comment,
-    get_user_id_from_context,
-    search_tickets,
+from agent.ticket_agent import (  # noqa: E402
     ticket_assistant_agent,
 )
-from database import SessionLocal, get_db
-from main import app
-from models import Comment, Ticket, TicketPriority, TicketStatus, User, UserRole
-from security.auth import create_access_token
+from database import SessionLocal  # noqa: E402
+from main import app  # noqa: E402
+from models import Comment, Ticket, TicketPriority, TicketStatus, User, UserRole  # noqa: E402
+from security.auth import create_access_token  # noqa: E402
 
 
 def run_all_tests() -> bool:
@@ -90,7 +85,7 @@ def run_all_tests() -> bool:
         priority=TicketPriority.MEDIUM.value,
         status=TicketStatus.OPEN.value,
         user_id=user_a.id,
-        sla_deadline=datetime.now(timezone.utc) + timedelta(hours=24),
+        sla_deadline=datetime.now(UTC) + timedelta(hours=24),
     )
     db.add(test_ticket)
     db.commit()

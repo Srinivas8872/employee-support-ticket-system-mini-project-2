@@ -1,12 +1,12 @@
 """Tests for POST /api/v1/knowledge-base/search semantic search endpoint."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from unittest.mock import patch
 
 import chromadb
 import pytest
 
-from models import Ticket, TicketPriority, TicketStatus, User, UserRole
+from models import Ticket, TicketPriority, TicketStatus
 from services import vector_store
 from services.knowledge_base import index_resolved_tickets
 
@@ -57,7 +57,7 @@ def _register_and_login(
 
 
 def _seed_resolved_tickets(db_session, user_id: int, specs: list[dict]) -> list[Ticket]:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     created: list[Ticket] = []
     for spec in specs:
         ticket = Ticket(

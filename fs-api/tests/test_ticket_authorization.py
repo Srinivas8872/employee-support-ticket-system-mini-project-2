@@ -1,11 +1,9 @@
 """Comprehensive Ticket and Comment Authorization, Ownership, and Role-Based Access Tests for Day 12 Batch 4."""
 
 from datetime import timedelta
-from fastapi import Depends
-import pytest
-from models import Comment, Ticket, TicketPriority, TicketStatus, User, UserRole
-from security.auth import create_access_token, hash_password
 
+from models import User, UserRole
+from security.auth import create_access_token, hash_password
 
 # ==========================================
 # Helpers
@@ -417,8 +415,8 @@ def test_user_with_invalid_or_unexpected_role_is_denied_access(client):
     headers_attacker, attacker_id = register_and_login_user(client, email="attacker_role@example.com")
 
     # Override get_current_user to return an authenticated user with an unrecognized role (e.g. 'guest')
-    from routers.auth import get_current_user
     from main import app
+    from routers.auth import get_current_user
 
     def mock_user_with_guest_role():
         fake_user = User(

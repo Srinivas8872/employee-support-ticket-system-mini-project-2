@@ -41,12 +41,12 @@ def create_user(
         db.commit()
         db.refresh(new_user)
         return new_user
-    except IntegrityError:
+    except IntegrityError as exc:
         db.rollback()
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail=f"A user with email '{user_in.email}' already exists.",
-        )
+        ) from exc
 
 
 @router.get(

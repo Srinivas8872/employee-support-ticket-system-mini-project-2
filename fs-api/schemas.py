@@ -1,9 +1,16 @@
 import enum
 from datetime import date, datetime
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
+
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    EmailStr,
+    Field,
+    field_validator,
+    model_validator,
+)
 
 from models import TicketPriority, TicketStatus, UserRole
-
 
 # ==========================================
 # Validation Helpers

@@ -1,10 +1,9 @@
 """Comprehensive Task Authorization and Ownership Tests for Day 12 Activity 2."""
 
 from datetime import timedelta
-import pytest
+
 from models import Project, TaskModel, User, UserRole
 from security.auth import create_access_token, hash_password
-
 
 # ==========================================
 # Helpers

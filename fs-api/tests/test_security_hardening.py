@@ -1,8 +1,6 @@
 """Automated verification tests for HTTP Security Headers, CORS, and Secret Validation."""
 
-import os
 import pytest
-from starlette.testclient import TestClient
 
 
 def test_http_security_headers_present_on_success_response(client):

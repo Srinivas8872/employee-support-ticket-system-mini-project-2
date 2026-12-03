@@ -1,6 +1,6 @@
 import pytest
-from models import Comment, Ticket, TicketPriority, TicketStatus, User
 
+from models import Comment
 
 # ==========================================
 # Helpers

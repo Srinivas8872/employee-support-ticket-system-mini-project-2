@@ -1,5 +1,5 @@
 import os
-from routers.auth import get_current_user, router as auth_router
+
 import uvicorn
 from fastapi import Depends, FastAPI, HTTPException, Request, Response, status
 from fastapi.exceptions import RequestValidationError
@@ -10,11 +10,13 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from agent.mcp_router import router as mcp_router
+from agent.router import router as agent_router
 from config import settings
 from database import get_db
 from models import TaskModel, User, UserRole
-from agent.router import router as agent_router
-from agent.mcp_router import router as mcp_router
+from routers.auth import get_current_user
+from routers.auth import router as auth_router
 from routers.knowledge_base import router as knowledge_base_router
 from routers.tickets import router as tickets_router
 from routers.triage import router as triage_router

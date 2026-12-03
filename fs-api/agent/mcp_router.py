@@ -9,7 +9,7 @@ Activity 08 / FS07 Day 15 Practical Lab:
 import uuid
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from agent.mcp_agent import mcp_agent

@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+
 from main import app
 
 OUTPUT_PATH = Path("openapi.json")
@@ -22,7 +23,7 @@ def main():
     schema = export_openapi()
 
     # Validate exported JSON
-    with open(OUTPUT_PATH, "r", encoding="utf-8") as f:
+    with open(OUTPUT_PATH, encoding="utf-8") as f:
         loaded = json.load(f)
 
     assert loaded == schema, "Exported schema does not match in-memory schema!"

@@ -8,9 +8,9 @@ measuring accuracy, structured output reliability, token usage, and latency.
 import argparse
 import json
 import os
-from pathlib import Path
 import sys
 import time
+from pathlib import Path
 
 # Ensure fs-api root is on sys.path
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -18,15 +18,16 @@ FS_API_DIR = SCRIPT_DIR.parent
 if str(FS_API_DIR) not in sys.path:
     sys.path.insert(0, str(FS_API_DIR))
 
-from dotenv import load_dotenv
+from dotenv import load_dotenv  # noqa: E402
+
 load_dotenv(FS_API_DIR / ".env")
 
-from google import genai
-from config import settings
-from routers.triage import extract_and_parse_json, load_prompt_template
-from schemas import TriageCategory, TriageResponse
-from security.pii import mask_ticket_pii
+from google import genai  # noqa: E402
 
+from config import settings  # noqa: E402
+from routers.triage import extract_and_parse_json, load_prompt_template  # noqa: E402
+from schemas import TriageResponse  # noqa: E402
+from security.pii import mask_ticket_pii  # noqa: E402
 
 DATASET_PATH = FS_API_DIR.parent / "specs" / "002-ai-triage" / "synthetic_tickets.json"
 REPORT_JSON_PATH = FS_API_DIR.parent / "specs" / "002-ai-triage" / "evaluation_report.json"
@@ -226,7 +227,7 @@ def run_evaluation(mock_mode: bool = False) -> dict:
     REPORT_MD_PATH.write_text(md_content, encoding="utf-8")
 
     print("\n" + "=" * 50)
-    print(f"EVALUATION COMPLETE:")
+    print("EVALUATION COMPLETE:")
     print(f"Category Accuracy: {category_accuracy}% ({correct_category_count}/{total_tickets})")
     print(f"Structured Output Reliability: {structured_reliability}%")
     print(f"Average Latency: {avg_latency_ms} ms")

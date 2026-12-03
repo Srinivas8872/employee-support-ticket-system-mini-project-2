@@ -1,8 +1,7 @@
-import pytest
 from fastapi.testclient import TestClient
-from models import Project, TaskModel
-from main import app
 
+from main import app
+from models import Project
 
 # ==========================================
 # Helpers

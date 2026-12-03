@@ -5,8 +5,8 @@ read-only ticket search functionality against the Employee Support Ticket
 SQLite database.
 """
 
-from pathlib import Path
 import sys
+from pathlib import Path
 from typing import Any
 
 # Ensure fs-api directory is in sys.path
@@ -20,8 +20,8 @@ except (ImportError, ModuleNotFoundError):
     # In mcp 2.x+, FastMCP was renamed to MCPServer
     from mcp.server.mcpserver import MCPServer as FastMCP
 
-from database import SessionLocal
-from models import Comment, Ticket, User, UserRole
+from database import SessionLocal  # noqa: E402
+from models import Comment, Ticket, UserRole  # noqa: E402
 
 # -----------------------------------------------------------------------------
 # MCP Server Initialization

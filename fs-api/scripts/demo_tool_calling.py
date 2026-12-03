@@ -18,9 +18,9 @@ Tools:
 import argparse
 import json
 import os
-from pathlib import Path
 import re
 import sys
+from pathlib import Path
 from typing import Any
 
 # Add fs-api to sys.path
@@ -28,11 +28,12 @@ FS_API_DIR = Path(__file__).resolve().parent.parent
 if str(FS_API_DIR) not in sys.path:
     sys.path.insert(0, str(FS_API_DIR))
 
-from dotenv import load_dotenv
+from dotenv import load_dotenv  # noqa: E402
+
 load_dotenv(FS_API_DIR / ".env")
 
-from database import SessionLocal
-from models import Ticket
+from database import SessionLocal  # noqa: E402
+from models import Ticket  # noqa: E402
 
 # -----------------------------------------------------------------------------
 # 1. Tool Schemas (JSON Schema Specification & Gemini Tool Conversion)
@@ -318,7 +319,7 @@ def run_gemini_function_call(question: str) -> dict[str, Any]:
                 contents.append(candidate_content)
 
                 # Return tool response turn using Part.from_function_response
-                print(f"       -> [Stage 4: Return Function Response] Sending Part.from_function_response back to Gemini...")
+                print("       -> [Stage 4: Return Function Response] Sending Part.from_function_response back to Gemini...")
                 func_response_part = types.Part.from_function_response(
                     name=detected_tool,
                     response={"result": execution_result},
@@ -400,7 +401,7 @@ def run_demonstration(mock: bool = False) -> list[dict[str, Any]]:
     """Run the 5-question demonstration in either native Gemini or mock mode."""
     mode_name = "Mock Rule Selector (Offline)" if mock else "Native Gemini Function Calling"
     print("=" * 80)
-    print(f"ACTIVITY 03: FUNCTION & TOOL CALLING DEMONSTRATION")
+    print("ACTIVITY 03: FUNCTION & TOOL CALLING DEMONSTRATION")
     print(f"Mode: {mode_name}")
     print("=" * 80)
 
@@ -415,8 +416,8 @@ def run_demonstration(mock: bool = False) -> list[dict[str, Any]]:
         print(f"\n[{qid}] User Question: \"{q_text}\"")
 
         if mock:
-            print(f"     Execution Engine:   Mock Selector (Offline Mode)")
-            print(f"       -> [Mock Rule Parsing] Matching query against rule-based patterns...")
+            print("     Execution Engine:   Mock Selector (Offline Mode)")
+            print("       -> [Mock Rule Parsing] Matching query against rule-based patterns...")
             sel = mock_tool_selector(q_text)
             selected_tool = sel.get("tool")
             args = sel.get("arguments", {})
@@ -425,7 +426,7 @@ def run_demonstration(mock: bool = False) -> list[dict[str, Any]]:
             exec_res = execute_tool(selected_tool, args)
             db_preview = str(exec_res)[:90] + "..." if len(str(exec_res)) > 90 else str(exec_res)
             print(f"          DB Result: {db_preview}")
-            print(f"       -> [Mock Response Synthesis] Generating simulated summary response.")
+            print("       -> [Mock Response Synthesis] Generating simulated summary response.")
             final_resp = f"[Mock Synthesis] Performed {selected_tool} with arguments {json.dumps(args)}."
             err = None
             mode_label = "mock-rules"
@@ -446,7 +447,7 @@ def run_demonstration(mock: bool = False) -> list[dict[str, Any]]:
         if status == "PASS":
             passed_count += 1
 
-        print(f"     ------------------------------------------------------------------------")
+        print("     ------------------------------------------------------------------------")
         print(f"     Tool Selected:      {selected_tool} (Expected: {expected_tool})")
         print(f"     Arguments:          {json.dumps(args)}")
         print(f"     Database Output:    {str(exec_res)[:120]}..." if str(exec_res) else "     Database Output:    None")

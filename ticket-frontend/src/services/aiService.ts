@@ -90,7 +90,7 @@ export async function streamChat(
     });
   } catch (err: unknown) {
     if (signal?.aborted) {
-      throw new Error('Streaming was cancelled');
+      throw new Error('Streaming was cancelled', { cause: err });
     }
     const msg = err instanceof Error ? err.message : 'Network error';
     throw new Error(`Unable to connect to FastAPI chat service (${msg})`, { cause: err });
@@ -198,7 +198,7 @@ export async function triageTicket(
     });
   } catch (err: unknown) {
     if (signal?.aborted) {
-      throw new Error('Triage request was cancelled');
+      throw new Error('Triage request was cancelled', { cause: err });
     }
     const msg = err instanceof Error ? err.message : 'Network error';
     throw new Error(`Unable to connect to AI triage service (${msg})`, { cause: err });

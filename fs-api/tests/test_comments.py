@@ -1,6 +1,6 @@
 import pytest
-from models import Comment
 
+from models import Comment
 
 # ==========================================
 # Helpers

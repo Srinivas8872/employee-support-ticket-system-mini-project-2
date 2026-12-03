@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend CI (Ruff + Pytest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: fs-api
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.14
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Set up uv and dependency cache
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: "fs-api/uv.lock"
+
+      - name: Install backend dependencies from uv.lock
+        run: uv sync --locked --dev
+
+      - name: Run Ruff lint checks
+        run: uv run ruff check .
+
+      - name: Run Pytest suite
+        env:
+          ENVIRONMENT: testing
+          JWT_SECRET_KEY: ci-ephemeral-test-jwt-secret-key-not-for-production
+          GOOGLE_GENERATIVE_AI_API_KEY: ""
+        run: uv run python -m pytest tests/ -v
+
+  frontend:
+    name: Frontend CI (ESLint + Build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ticket-frontend
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: "ticket-frontend/package-lock.json"
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Run production build
+        run: npm run build

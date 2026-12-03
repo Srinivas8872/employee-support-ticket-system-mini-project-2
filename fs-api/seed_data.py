@@ -6,9 +6,9 @@ or --target-db-path. It refuses to run against the production database ('tasks.d
 """
 
 import argparse
-import os
 import sys
 from pathlib import Path
+
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker
 
